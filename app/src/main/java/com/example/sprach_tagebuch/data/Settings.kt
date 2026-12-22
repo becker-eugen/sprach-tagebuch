@@ -65,6 +65,11 @@ class Settings(context: Context) {
         get() = prefs.getLong("backup_hint_hidden_until", 0)
         set(value) = prefs.edit { putLong("backup_hint_hidden_until", value) }
 
+    /** Ob beim Senden an eine KI auch Bilder mitgehen. Anfangs aus, weil sie das Handy verlassen. */
+    var aiPictures: Boolean
+        get() = prefs.getBoolean("ai_pictures", false)
+        set(value) = prefs.edit { putBoolean("ai_pictures", value) }
+
     var appLock: Boolean
         get() = prefs.getBoolean("app_lock", false)
         set(value) = prefs.edit { putBoolean("app_lock", value) }

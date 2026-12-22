@@ -13,13 +13,17 @@ import java.io.OutputStream
 class PdfPages {
     companion object {
         val pages = mutableListOf<Bitmap>()
+
+        /**
+         * Die Seite des PDF-Dokuments gibt ihre Zeichenfläche selbst frei. Damit das nicht doppelt geschieht
+         * und Java abstürzt, bleiben diese hier bis zum Ende der Tests erhalten.
+         */
         private val canvases = mutableListOf<Canvas>()
 
         @JvmStatic
         @Implementation
         fun nativeCreateDocument(): Long {
             pages.clear()
-            canvases.clear()
             return 1
         }
 

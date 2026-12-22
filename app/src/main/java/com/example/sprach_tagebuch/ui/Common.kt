@@ -157,14 +157,27 @@ fun Context.shareText(text: String, title: String): Boolean {
     } else {
         val file = File(cacheDir, "export").apply { mkdirs() }.resolve("tagebuch.txt")
         file.writeText(text)
-        val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
-        intent.putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        intent.clipData = android.content.ClipData.newRawUri(null, uri)
+        attach(intent, file)
     }
-    return try {
-        startActivity(Intent.createChooser(intent, title))
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
+    return choose(intent, title)
+}
+
+/** Teilt eine PDF-Datei aus dem Export-Ordner zusammen mit [text]. */
+fun Context.sharePdf(file: File, text: String, title: String): Boolean {
+    val intent = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_TEXT, text)
+    attach(intent, file)
+    return choose(intent, title)
+}
+
+private fun Context.attach(intent: Intent, file: File) {
+    val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
+    intent.putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    intent.clipData = android.content.ClipData.newRawUri(null, uri)
+}
+
+private fun Context.choose(intent: Intent, title: String): Boolean = try {
+    startActivity(Intent.createChooser(intent, title))
+    true
+} catch (_: ActivityNotFoundException) {
+    false
 }

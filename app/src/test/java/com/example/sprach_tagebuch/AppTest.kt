@@ -944,4 +944,63 @@ class AppTest {
         waitFor { shown("Ohne Standort-Zugriff") }
         assertNull(model.searchingPlaceFor)
     }
+
+    @Test
+    @Config(shadows = [PdfPages::class])
+    fun `An die KI gehen auf Wunsch auch Bilder und Standbilder aus Videos`() {
+        val id = write("Am Meer gewesen", System.currentTimeMillis(), Mood.HAPPY)
+        val photo = File(app.cacheDir, "foto.png")
+        Bitmap.createBitmap(900, 600, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(0xFFD9773F.toInt())
+            photo.outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        runBlocking {
+            app.repository.addImage(id, android.net.Uri.fromFile(photo))
+            app.repository.addVideo(id, File(app.cacheDir, "v.mp4").apply { writeText("film") })
+        }
+        waitFor { shown("1 Video") }
+        val still = Bitmap.createBitmap(640, 360, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF2F6FD9.toInt()) }
+        val film = app.repository.file(saved().single().videos.single()).path
+        org.robolectric.shadows.ShadowMediaMetadataRetriever.addFrame(film, 0, still)
+        org.robolectric.shadows.ShadowMediaMetadataRetriever.addScaledFrame(
+            org.robolectric.shadows.util.DataSource.toDataSource(film), 0, 1200, 1200, still,
+        )
+
+        // Ohne den Schalter bleibt es beim Text.
+        rule.onNodeWithContentDescription("Export und KI").performClick()
+        rule.onNodeWithText("Zur Zusammenfassung an eine KI senden").performClick()
+        rule.waitForIdle()
+        assertEquals("text/plain", sentToAi().type)
+
+        rule.onNodeWithContentDescription("Export und KI").performClick()
+        rule.onNodeWithText("Bilder und Videos mitsenden").performClick()
+        screenshot("31-ki-mit-bildern")
+        rule.onNodeWithText("Zur Zusammenfassung an eine KI senden").performClick()
+        var next: Intent? = null
+        waitFor { next = next ?: shadowOf(rule.activity).nextStartedActivity; next != null }
+        @Suppress("DEPRECATION")
+        val sent = next!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals("application/pdf", sent.type)
+        assertTrue(sent.getStringExtra(Intent.EXTRA_TEXT)!!.startsWith("Bitte fasse"))
+        @Suppress("DEPRECATION")
+        val stream = sent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
+        assertEquals("fertig", app.contentResolver.openInputStream(stream)!!.use { it.readBytes().decodeToString() })
+        PdfPages.pages.forEachIndexed { index, page ->
+            File("build/screenshots/ki-pdf-${index + 1}.png").outputStream().use { page.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val colors = PdfPages.pages.flatMap { page -> (0 until page.height).map { page.getPixel(80, it) } }
+        assertTrue("Foto fehlt", colors.any { android.graphics.Color.red(it) > 200 && android.graphics.Color.blue(it) < 90 })
+        assertTrue("Standbild fehlt", colors.any { android.graphics.Color.blue(it) > 200 && android.graphics.Color.red(it) < 70 })
+        assertTrue(app.settings.aiPictures)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun sentToAi() = shadowOf(rule.activity).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+
+    @Test
+    fun `Standbilder verteilen sich ueber das Video`() {
+        assertEquals(listOf(0L), com.example.sprach_tagebuch.data.frameTimes(0, 3))
+        assertEquals(listOf(400L), com.example.sprach_tagebuch.data.frameTimes(800, 3))
+        assertEquals(listOf(10_000L, 30_000L, 50_000L), com.example.sprach_tagebuch.data.frameTimes(60_000, 3))
+    }
 }

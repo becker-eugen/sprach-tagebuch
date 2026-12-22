@@ -10,7 +10,9 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.text.formatDate
+import com.example.sprach_tagebuch.text.formatDuration
 import com.example.sprach_tagebuch.text.formatTime
 import com.example.sprach_tagebuch.text.localDate
 import com.example.sprach_tagebuch.ui.exportNote
@@ -32,12 +34,25 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
     private val notePaint = paint(9.5f, Typeface.SANS_SERIF, GREY)
     private val textPaint = paint(11f, Typeface.SERIF)
 
-    fun write(out: OutputStream, title: String, entries: List<DiaryEntry>, monthHeadings: Boolean) {
+    /** Fassung für eine KI: vorn die Bitte, kleinere Bilder und Standbilder, weil KI-Apps selten Videos annehmen. */
+    fun writeForAi(out: OutputStream, title: String, request: String, entries: List<DiaryEntry>) =
+        write(out, title, entries, monthHeadings = false, request, FRAMES_PER_VIDEO, MAX_PIXELS_FOR_AI)
+
+    fun write(
+        out: OutputStream,
+        title: String,
+        entries: List<DiaryEntry>,
+        monthHeadings: Boolean,
+        intro: String? = null,
+        framesPerVideo: Int = 0,
+        maxPixels: Double = MAX_PIXELS,
+    ) {
         val document = PdfDocument()
         try {
             val pages = Pages(document)
             pages.text(title, titlePaint, after = 18f)
-            val imageEdge = imageEdge(entries.sumOf { it.images.size })
+            intro?.let { pages.text(it, textPaint, after = 18f) }
+            val imageEdge = imageEdge(entries.sumOf { it.images.size + it.videos.size * framesPerVideo }, maxPixels)
             var month: YearMonth? = null
             for (item in entries) {
                 val ofItem = YearMonth.from(localDate(item.entry.createdAt))
@@ -46,7 +61,7 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
                     pages.text(name, monthPaint, after = 10f, keepWithNext = 80f)
                 }
                 month = ofItem
-                addEntry(pages, item, imageEdge)
+                addEntry(pages, item, imageEdge, framesPerVideo)
             }
             pages.finish()
             document.writeTo(out)
@@ -55,17 +70,27 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
         }
     }
 
-    private fun addEntry(pages: Pages, item: DiaryEntry, imageEdge: Int) {
+    private fun addEntry(pages: Pages, item: DiaryEntry, imageEdge: Int, framesPerVideo: Int) {
         val time = "${formatDate(item.entry.createdAt, locale)}, ${formatTime(item.entry.createdAt, locale)}"
         pages.text(time, datePaint, after = 3f, keepWithNext = 50f)
         context.exportNote(item)?.let { pages.text(it, notePaint, after = 4f, keepWithNext = 30f) }
         if (item.entry.text.isNotBlank()) pages.text(item.entry.text.trim(), textPaint, after = 8f)
         item.images.forEach { image -> load(file(image), imageEdge)?.let(pages::image) }
+        if (framesPerVideo > 0) {
+            item.videos.forEach { video ->
+                val frames = videoFrames(file(video), video.durationMs, framesPerVideo, imageEdge)
+                if (frames.isEmpty()) return@forEach
+                val label = context.getString(R.string.video_frames, formatDuration(video.durationMs))
+                pages.text(label, notePaint, after = 4f, keepWithNext = MAX_IMAGE_HEIGHT)
+                frames.forEach(pages::image)
+            }
+        }
         pages.space(14f)
     }
 
     /** Alle Bilder liegen bis zum Schluss im Speicher, deshalb werden viele Bilder kleiner. */
-    private fun imageEdge(count: Int) = min(MAX_IMAGE_EDGE, sqrt(MAX_PIXELS / count.coerceAtLeast(1)).roundToInt())
+    private fun imageEdge(count: Int, maxPixels: Double) =
+        min(MAX_IMAGE_EDGE, sqrt(maxPixels / count.coerceAtLeast(1)).roundToInt())
 
     private fun load(source: File, maxEdge: Int): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -163,6 +188,8 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
         const val MAX_IMAGE_HEIGHT = 300f
         const val MAX_IMAGE_EDGE = 1200
         const val MAX_PIXELS = 40_000_000.0
+        const val MAX_PIXELS_FOR_AI = 15_000_000.0
+        const val FRAMES_PER_VIDEO = 3
         const val BLACK = 0xFF22211E.toInt()
         const val GREY = 0xFF59544B.toInt()
         const val ACCENT = 0xFF1F5A54.toInt()

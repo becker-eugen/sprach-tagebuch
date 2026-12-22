@@ -49,6 +49,10 @@
     <string name="export_empty">За этот период нет записей.</string>
     <string name="export_saved">Текстовый файл сохранён</string>
     <string name="export_failed">Не удалось сохранить файл.</string>
+    <string name="ai_pictures">Отправить изображения и видео</string>
+    <string name="ai_pictures_hint">ИИ получит PDF-файл с текстом и изображениями. От видео отправляются до трёх кадров, без звука.</string>
+    <string name="ai_pdf_failed">Не удалось создать PDF-файл.</string>
+    <string name="video_frames">Кадры из видео (%1$s)</string>
     <string name="ai_prompt">Пожалуйста, кратко обобщи мои дневниковые записи. Назови главные события, повторяющиеся темы и моё настроение.</string>
     <string name="settings">Настройки</string>
     <string name="app_language">Язык приложения</string>

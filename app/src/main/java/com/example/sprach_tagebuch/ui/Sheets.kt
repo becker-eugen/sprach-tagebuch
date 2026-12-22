@@ -183,6 +183,10 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
     val locale = currentLocale()
     val prompt = stringResource(R.string.ai_prompt)
     val aiTitle = stringResource(R.string.export_ai)
+    val pdfTitle = stringResource(R.string.app_name)
+    val settings = remember { Settings(context) }
+    var withPictures by remember { mutableStateOf(settings.aiPictures) }
+    var preparing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var period by rememberSaveable { mutableStateOf(Period.WEEK) }
     val chosen = remember(entries, period) { entriesIn(entries, period) }
@@ -219,17 +223,41 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
         if (chosen.isEmpty()) {
             Text(stringResource(R.string.export_empty), Modifier.padding(vertical = 8.dp))
         }
+        val hasPictures = chosen.any { it.cover != null }
+        if (hasPictures) {
+            SwitchRow(stringResource(R.string.ai_pictures), withPictures) {
+                withPictures = it
+                settings.aiPictures = it
+            }
+            if (withPictures) {
+                Text(
+                    stringResource(R.string.ai_pictures_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Button(
             onClick = {
-                val request = prompt + "\n\n" + text()
-                if (!context.shareText(request, aiTitle)) {
-                    model.message = R.string.error_open
+                scope.launch {
+                    val sent = if (hasPictures && withPictures) {
+                        preparing = true
+                        val file = model.pdfForAi(pdfTitle, prompt, chosen)
+                        if (file == null) null else context.sharePdf(file, prompt, aiTitle)
+                    } else {
+                        context.shareText(prompt + "\n\n" + text(), aiTitle)
+                    }
+                    when (sent) {
+                        null -> model.message = R.string.ai_pdf_failed
+                        false -> model.message = R.string.error_open
+                        true -> Unit
+                    }
+                    onDismiss()
                 }
-                onDismiss()
             },
-            enabled = chosen.isNotEmpty(),
+            enabled = chosen.isNotEmpty() && !preparing,
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        ) { Text(stringResource(R.string.export_ai)) }
+        ) { Text(stringResource(if (preparing) R.string.pdf_working else R.string.export_ai)) }
         OutlinedButton(
             onClick = { saveFile.launch("Tagebuch-${LocalDate.now()}.txt") },
             enabled = chosen.isNotEmpty(),
