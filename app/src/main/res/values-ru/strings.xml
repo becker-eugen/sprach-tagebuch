@@ -3,9 +3,9 @@
     <string name="app_name">Голосовой дневник</string>
     <string name="search_hint">Поиск по записям</string>
     <string name="speak">Говорить</string>
-    <string name="write">Написать</string>
+    <string name="new_entry">Новая запись</string>
     <string name="empty_title">Пока нет записей</string>
-    <string name="empty_hint">Нажмите «Говорить» и расскажите о своём дне.</string>
+    <string name="empty_hint">Нажмите «Новая запись» и расскажите о своём дне.</string>
     <string name="no_hits">Ничего не найдено</string>
     <string name="no_text">Запись без текста</string>
     <string name="entry_hint">Что было сегодня?</string>

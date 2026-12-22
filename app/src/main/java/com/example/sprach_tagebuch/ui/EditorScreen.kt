@@ -53,8 +53,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -99,7 +97,6 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
     val context = LocalContext.current
     val locale = currentLocale()
     val shareTitle = stringResource(R.string.share_entry)
-    val focus = remember { FocusRequester() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askLink by rememberSaveable { mutableStateOf(false) }
     var openImage by remember { mutableStateOf<Attachment?>(null) }
@@ -110,10 +107,6 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
     }
 
     BackHandler { model.close() }
-    // Beim Schreiben eines neuen Eintrags geht die Tastatur gleich auf.
-    LaunchedEffect(editor.id) {
-        if (editor.startTyping) focus.requestFocus()
-    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -151,8 +144,7 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
             BasicTextField(
                 value = editor.text,
                 onValueChange = model::changeText,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 160.dp)
-                    .focusRequester(focus),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).heightIn(min = 160.dp),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

@@ -24,7 +24,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -77,7 +76,6 @@ fun ListScreen(
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showExport by rememberSaveable { mutableStateOf(false) }
     var showCalendar by rememberSaveable { mutableStateOf(false) }
-    val withMicrophone = rememberMicrophone(onDenied = { model.message = R.string.error_permission })
     val backupActions = rememberBackupActions(model)
     val locale = currentLocale()
     val tags = remember(entries) { allTags(entries.orEmpty()) }
@@ -152,25 +150,15 @@ fun ListScreen(
             }
         }
 
-        Row(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SmallFloatingActionButton(
-                onClick = { model.createEntry(startDictation = false) },
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) { Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.write)) }
-            ExtendedFloatingActionButton(
-                onClick = { withMicrophone { model.createEntry(startDictation = true) } },
-                shape = CircleShape,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                icon = { Icon(painterResource(R.drawable.ic_mic), stringResource(R.string.speak)) },
-                text = { Text(stringResource(R.string.speak), style = MaterialTheme.typography.titleMedium) },
-            )
-        }
+        ExtendedFloatingActionButton(
+            onClick = model::createEntry,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp),
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.new_entry)) },
+            text = { Text(stringResource(R.string.new_entry), style = MaterialTheme.typography.titleMedium) },
+        )
     }
 
     if (showSettings) {

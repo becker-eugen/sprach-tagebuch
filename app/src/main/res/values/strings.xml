@@ -3,9 +3,9 @@
     <string name="app_name">Voice Diary</string>
     <string name="search_hint">Search entries</string>
     <string name="speak">Speak</string>
-    <string name="write">Write</string>
+    <string name="new_entry">New entry</string>
     <string name="empty_title">No entries yet</string>
-    <string name="empty_hint">Tap “Speak” and tell your diary about your day.</string>
+    <string name="empty_hint">Tap “New entry” and tell your diary about your day.</string>
     <string name="no_hits">Nothing found</string>
     <string name="no_text">Entry without text</string>
     <string name="entry_hint">What happened today?</string>

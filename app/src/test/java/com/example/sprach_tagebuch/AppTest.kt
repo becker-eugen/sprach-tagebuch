@@ -115,7 +115,7 @@ class AppTest {
     fun `tippen, speichern, wieder oeffnen, loeschen`() {
         waitFor { rule.onAllNodes(hasText("Noch keine Einträge")).fetchSemanticsNodes().isNotEmpty() }
         screenshot("1-leer")
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.onNode(hasSetTextAction()).performTextInput("Heute war ein guter Tag. https://example.org")
         rule.onNodeWithText("https://example.org").assertIsDisplayed()
@@ -132,7 +132,7 @@ class AppTest {
 
     @Test
     fun `leerer Eintrag wird nicht behalten`() {
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.runOnUiThread { model.close() }
         waitFor { saved().isEmpty() }
@@ -140,7 +140,9 @@ class AppTest {
 
     @Test
     fun `diktieren ueber mehrere Sprechpausen`() {
-        rule.onNodeWithContentDescription("Sprechen").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Diktieren").performClick()
         waitFor { model.dictation.state == Dictation.State.LISTENING }
         assertEquals("de-DE", recognizer().lastRecognizerIntent.getStringExtra("android.speech.extra.LANGUAGE"))
         rule.runOnUiThread { recognizer().triggerOnPartialResults(words("heute war")) }
@@ -160,7 +162,9 @@ class AppTest {
 
     @Test
     fun `fehlende Offline-Sprache faellt zurueck, Netzfehler wird gemeldet`() {
-        rule.onNodeWithContentDescription("Sprechen").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Diktieren").performClick()
         waitFor { model.dictation.state == Dictation.State.LISTENING }
         val offline = "android.speech.extra.PREFER_OFFLINE"
         assertTrue(recognizer().lastRecognizerIntent.getBooleanExtra(offline, false))
@@ -174,7 +178,7 @@ class AppTest {
 
     @Test
     fun `Audio-Memo und Bild bleiben am Eintrag, Loeschen entfernt die Dateien`() {
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.onNodeWithText("Audio-Memo").performClick()
         waitFor { model.recorder.current != null }
@@ -232,7 +236,7 @@ class AppTest {
 
         app.settings.appLanguage = Language.RUSSIAN
         rule.activityRule.scenario.recreate()
-        waitFor { rule.onAllNodes(hasContentDescription("Говорить")).fetchSemanticsNodes().isNotEmpty() }
+        waitFor { rule.onAllNodes(hasContentDescription("Новая запись")).fetchSemanticsNodes().isNotEmpty() }
         screenshot("5-russisch")
         app.settings.appLanguage = null
     }
@@ -430,7 +434,9 @@ class AppTest {
 
     @Test
     fun `Sprachwelle folgt der Stimme`() {
-        rule.onNodeWithContentDescription("Sprechen").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Diktieren").performClick()
         waitFor { model.dictation.state == Dictation.State.LISTENING }
         rule.runOnUiThread { recognizer().triggerOnRmsChanged(7f) }
         assertEquals(0.75f, model.dictation.level, 0.01f)
@@ -578,7 +584,7 @@ class AppTest {
         val intent = shadowOf(app as Application).nextStartedActivity
         assertEquals(MainActivity.ACTION_DICTATE, intent.action)
 
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         val first = model.editor!!.id
         rule.onNode(hasSetTextAction()).performTextInput("Angefangen")
@@ -613,7 +619,7 @@ class AppTest {
     @Config(qualifiers = "de-w320dp-h470dp-mdpi")
     fun `Schlagwort ueber den Dialog hinzufuegen`() {
         write("Alt", System.currentTimeMillis() - day, tags = listOf("Arbeit"))
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.onNodeWithText("Schlagwort").performClick()
         rule.onNode(hasSetTextAction() and hasText("Schlagwort")).performTextInput("#arbeit")
@@ -688,7 +694,7 @@ class AppTest {
         app.getSharedPreferences("settings", 0).edit().putString("speech_language", "ru").commit()
         assertEquals("ru-RU", app.settings.speechLanguage.tag)
 
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.onNodeWithText("DE").performClick()
         rule.onNodeWithText("Sprache hinzufügen").performClick()
@@ -715,7 +721,7 @@ class AppTest {
 
     @Test
     fun `Sprachmenue zeigt die Auswahl`() {
-        rule.onNodeWithContentDescription("Schreiben").performClick()
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
         rule.runOnUiThread { model.addSpeechLanguage(com.example.sprach_tagebuch.data.SpeechLanguage("fr-FR")) }
         rule.onNodeWithText("FR").performClick()
@@ -724,5 +730,18 @@ class AppTest {
         screenshot("19-sprachmenue")
         rule.runOnUiThread { model.removeSpeechLanguage(model.speechLanguage) }
         assertEquals("de-DE", model.speechLanguage.tag)
+    }
+
+    @Test
+    fun `Neuer Eintrag wartet mit dem Diktat auf die Sprachwahl`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        assertEquals(Dictation.State.OFF, model.dictation.state)
+        screenshot("20-neuer-eintrag")
+        rule.runOnUiThread { model.chooseSpeechLanguage(com.example.sprach_tagebuch.data.SpeechLanguage("ru-RU")) }
+        rule.onNodeWithText("Diktieren").performClick()
+        waitFor { model.dictation.state == Dictation.State.LISTENING }
+        assertEquals("ru-RU", recognizer().lastRecognizerIntent.getStringExtra("android.speech.extra.LANGUAGE"))
+        rule.runOnUiThread { model.close() }
     }
 }

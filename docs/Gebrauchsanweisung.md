@@ -1,12 +1,12 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.1
+Für Version 3.2
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
 ## Das Wichtigste in Kürze
 
-1. Tippe auf **Sprechen** und erzähl.
+1. Tippe auf **Neuer Eintrag**, dann auf **Diktieren**, und erzähl.
 2. Tippe auf **Stopp** und dann oben links auf den Pfeil. Gespeichert wird automatisch.
 3. Mach ab und zu eine **Sicherung** (Einstellungen, ganz oben). Ohne Sicherung sind deine Einträge weg, wenn das Handy kaputtgeht oder du die App löschst.
 
@@ -24,8 +24,7 @@ Du brauchst ein Handy mit Android 8.0 oder neuer.
 
 <img src="bilder/startbildschirm.png" alt="Startbildschirm mit Suche, Schlagwörtern, Hinweisen und Einträgen" width="260">
 
-- **Sprechen** beginnt einen neuen Eintrag und startet gleich das Diktat.
-- **Der Stift** daneben beginnt einen Eintrag zum Tippen.
+- **Neuer Eintrag** öffnet eine leere Seite. Dort diktierst oder tippst du.
 - **Das Kalendersymbol** oben wechselt zum Kalender und zurück.
 - **Das Teilen-Symbol** öffnet Export, KI und PDF.
 - **Die Schieberegler** öffnen die Einstellungen.
@@ -37,15 +36,19 @@ Du brauchst ein Handy mit Android 8.0 oder neuer.
 
 ### Diktieren
 
-Tippe auf **Sprechen** oder im Eintrag auf **Diktieren**. Beim ersten Mal fragt Android nach dem Mikrofon. Kurze Sprechpausen sind kein Problem. Mit **Stopp** hörst du auf.
+Tippe auf **Neuer Eintrag**, prüfe unten die Sprache und tippe dann auf **Diktieren**. Beim ersten Mal fragt Android nach dem Mikrofon. Kurze Sprechpausen sind kein Problem. Mit **Stopp** hörst du auf.
 
-Neben dem Mikrofon steht die Sprache, zum Beispiel **DE**. Wähle sie vor dem Sprechen, denn die App erkennt die Sprache nicht von selbst und übersetzt auch nicht. Ein Tipp darauf öffnet das Menü:
+Neben dem Mikrofon steht die Sprache, zum Beispiel **DE**. Die App merkt sich deine letzte Wahl. Prüfe sie vor dem Sprechen, denn die App erkennt die Sprache nicht von selbst und übersetzt auch nicht. Ein Tipp darauf öffnet das Menü:
 
 - **Sprache wechseln:** Tippe auf eine Sprache in der Liste. Am Anfang sind das Deutsch, Englisch und Russisch.
 - **Sprache hinzufügen:** Suche eine Sprache, zum Beispiel Französisch, und tippe sie an. Sie ist dann gleich ausgewählt.
 - **Sprache entfernen:** Nimmt Sprachen aus dem Menü, die du nicht brauchst. Deine Einträge ändern sich dadurch nicht.
 
 Welche Sprachen funktionieren, hängt von der Spracherkennung deines Handys ab.
+
+### Tippen
+
+Tippe in das leere Feld, dann öffnet sich die Tastatur.
 
 ### Stimmung
 
@@ -123,7 +126,7 @@ Mit dem Widget startest du ein Diktat, ohne erst die App zu suchen.
 2. Tippe auf **Widgets** und suche das Sprach-Tagebuch.
 3. Ziehe den Knopf an die gewünschte Stelle.
 
-Ist die App-Sperre an, musst du vor dem Diktat entsperren.
+Das Diktat beginnt sofort, und zwar in der zuletzt gewählten Sprache. Ist die App-Sperre an, musst du vor dem Diktat entsperren.
 
 ## Export, KI und PDF
 

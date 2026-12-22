@@ -43,7 +43,6 @@ data class Editor(
     val text: TextFieldValue,
     val mood: Mood?,
     val tags: List<String> = emptyList(),
-    val startTyping: Boolean = false,
 )
 
 class DiaryViewModel(application: Application, private val saved: SavedStateHandle) :
@@ -127,9 +126,9 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
 
     fun open(id: Long) = launchOpening { load(id) }
 
-    fun createEntry(startDictation: Boolean) = launchOpening {
-        load(repository.create())
-        if (startDictation) toggleDictation() else editor = editor?.copy(startTyping = true)
+    /** Beginnt weder Diktat noch Tippen, damit vorher Zeit ist, die Sprache zu wählen. */
+    fun createEntry() {
+        launchOpening { load(repository.create()) }
     }
 
     /** Vom Widget: ein offener Eintrag wird gespeichert, danach beginnt das Diktat in einem neuen. */
@@ -140,7 +139,10 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
             startup.join()
             opening?.join()
             close()
-            createEntry(startDictation = true)
+            launchOpening {
+                load(repository.create())
+                toggleDictation()
+            }
         }
     }
 

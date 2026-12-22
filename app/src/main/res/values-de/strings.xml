@@ -3,9 +3,9 @@
     <string name="app_name">Sprach-Tagebuch</string>
     <string name="search_hint">Einträge durchsuchen</string>
     <string name="speak">Sprechen</string>
-    <string name="write">Schreiben</string>
+    <string name="new_entry">Neuer Eintrag</string>
     <string name="empty_title">Noch keine Einträge</string>
-    <string name="empty_hint">Tippe auf „Sprechen“ und erzähl von deinem Tag.</string>
+    <string name="empty_hint">Tippe auf „Neuer Eintrag“ und erzähl von deinem Tag.</string>
     <string name="no_hits">Nichts gefunden</string>
     <string name="no_text">Eintrag ohne Text</string>
     <string name="entry_hint">Was war heute los?</string>
