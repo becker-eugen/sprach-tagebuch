@@ -40,9 +40,12 @@ android {
 
     buildTypes {
         release {
+            // Ungekürzt, damit die veröffentlichte App genau dem getesteten Code entspricht.
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                enable = false
+            }
+            if (privateKey.exists()) {
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
