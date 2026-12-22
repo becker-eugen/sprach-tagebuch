@@ -398,11 +398,17 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
     }
 
     /** Legt eine PDF-Datei zum Teilen an, null bei einem Fehler. Die nächste überschreibt sie. */
-    suspend fun pdfForAi(title: String, request: String, entries: List<DiaryEntry>): File? = withContext(Dispatchers.IO) {
+    suspend fun pdfForAi(
+        title: String,
+        request: String,
+        entries: List<DiaryEntry>,
+        sentVideos: Map<Attachment, String>,
+    ): File? = withContext(Dispatchers.IO) {
         try {
             val file = File(app.cacheDir, "export").apply { mkdirs() }.resolve("Tagebuch.pdf")
             file.outputStream().use {
-                PdfExport(app.settings.localized(app), repository::file).writeForAi(it, title, request, entries)
+                PdfExport(app.settings.localized(app), repository::file)
+                    .writeForAi(it, title, request, entries, sentVideos)
             }
             file
         } catch (_: IOException) {

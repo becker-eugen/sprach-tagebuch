@@ -1012,6 +1012,13 @@ class AppTest {
         val files = several.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
         assertEquals(listOf("application/pdf", "video/mp4"), files.map { app.contentResolver.getType(it) })
         assertEquals(2, several.clipData!!.itemCount)
+        // Das Foto bleibt in der PDF-Datei, Standbilder braucht es neben dem ganzen Video nicht.
+        val inPdf = PdfPages.pages.flatMap { page -> (0 until page.height).map { page.getPixel(80, it) } }
+        PdfPages.pages.first().let { page ->
+            File("build/screenshots/ki-pdf-ohne.png").outputStream().use { page.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        assertTrue(inPdf.any { android.graphics.Color.red(it) > 200 && android.graphics.Color.blue(it) < 90 })
+        assertTrue(inPdf.none { android.graphics.Color.blue(it) > 200 && android.graphics.Color.red(it) < 70 })
         assertEquals("film", app.contentResolver.openInputStream(files[1])!!.use { it.readBytes().decodeToString() })
         val name = app.contentResolver.query(files[1], null, null, null, null)!!.use {
             it.moveToFirst()

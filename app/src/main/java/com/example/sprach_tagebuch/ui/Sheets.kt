@@ -236,7 +236,7 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
                 settings.aiPictures = it
             }
             if (withPictures) {
-                SmallHint(R.string.ai_pictures_hint)
+                SmallHint(if (hasVideos && withVideos) R.string.ai_pictures_only_hint else R.string.ai_pictures_hint)
             }
             if (withPictures && hasVideos) {
                 SwitchRow(stringResource(R.string.ai_videos), withVideos) {
@@ -251,8 +251,8 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
                 scope.launch {
                     val sent = if (hasPictures && withPictures) {
                         preparing = true
-                        val file = model.pdfForAi(pdfTitle, prompt, chosen)
                         val videos = if (withVideos) videosToSend(chosen, MAX_AI_VIDEOS) else emptyList()
+                        val file = model.pdfForAi(pdfTitle, prompt, chosen, videos.toMap())
                         file?.let {
                             context.sharePdf(it, videos.map { (video, name) -> model.file(video) to name }, prompt, aiTitle)
                         }

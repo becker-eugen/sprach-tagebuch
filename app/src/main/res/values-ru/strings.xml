@@ -51,6 +51,8 @@
     <string name="export_failed">Не удалось сохранить файл.</string>
     <string name="ai_pictures">Отправить изображения</string>
     <string name="ai_pictures_hint">ИИ получит PDF-файл с текстом и изображениями. От видео отправляются до трёх кадров, без звука.</string>
+    <string name="ai_pictures_only_hint">ИИ получит PDF-файл с текстом и изображениями.</string>
+    <string name="video_file">Видео отдельным файлом: %1$s</string>
     <string name="ai_videos">Отправить видео целиком</string>
     <string name="ai_videos_hint">Работает только с приложениями ИИ, которые принимают видео: Gemini бесплатно до 5 минут, ChatGPT в зависимости от аккаунта. Для Claude оставьте выключенным. Отправляются не более 9 последних видео.</string>
     <string name="ai_pdf_failed">Не удалось создать PDF-файл.</string>

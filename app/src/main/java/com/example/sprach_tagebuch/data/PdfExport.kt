@@ -34,9 +34,17 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
     private val notePaint = paint(9.5f, Typeface.SANS_SERIF, GREY)
     private val textPaint = paint(11f, Typeface.SERIF)
 
-    /** Fassung für eine KI: vorn die Bitte, kleinere Bilder und Standbilder, weil KI-Apps selten Videos annehmen. */
-    fun writeForAi(out: OutputStream, title: String, request: String, entries: List<DiaryEntry>) =
-        write(out, title, entries, monthHeadings = false, request, FRAMES_PER_VIDEO, MAX_PIXELS_FOR_AI)
+    /**
+     * Fassung für eine KI: vorn die Bitte, kleinere Bilder und Standbilder, weil KI-Apps selten Videos annehmen.
+     * Videos aus [sentVideos] gehen als eigene Datei mit; statt der Standbilder steht hier nur ihr Dateiname.
+     */
+    fun writeForAi(
+        out: OutputStream,
+        title: String,
+        request: String,
+        entries: List<DiaryEntry>,
+        sentVideos: Map<Attachment, String>,
+    ) = write(out, title, entries, monthHeadings = false, request, FRAMES_PER_VIDEO, sentVideos, MAX_PIXELS_FOR_AI)
 
     fun write(
         out: OutputStream,
@@ -45,6 +53,7 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
         monthHeadings: Boolean,
         intro: String? = null,
         framesPerVideo: Int = 0,
+        sentVideos: Map<Attachment, String> = emptyMap(),
         maxPixels: Double = MAX_PIXELS,
     ) {
         val document = PdfDocument()
@@ -52,7 +61,10 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
             val pages = Pages(document)
             pages.text(title, titlePaint, after = 18f)
             intro?.let { pages.text(it, textPaint, after = 18f) }
-            val imageEdge = imageEdge(entries.sumOf { it.images.size + it.videos.size * framesPerVideo }, maxPixels)
+            val pictures = entries.sumOf { item ->
+                item.images.size + item.videos.count { it !in sentVideos } * framesPerVideo
+            }
+            val imageEdge = imageEdge(pictures, maxPixels)
             var month: YearMonth? = null
             for (item in entries) {
                 val ofItem = YearMonth.from(localDate(item.entry.createdAt))
@@ -61,7 +73,7 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
                     pages.text(name, monthPaint, after = 10f, keepWithNext = 80f)
                 }
                 month = ofItem
-                addEntry(pages, item, imageEdge, framesPerVideo)
+                addEntry(pages, item, imageEdge, framesPerVideo, sentVideos)
             }
             pages.finish()
             document.writeTo(out)
@@ -70,7 +82,13 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
         }
     }
 
-    private fun addEntry(pages: Pages, item: DiaryEntry, imageEdge: Int, framesPerVideo: Int) {
+    private fun addEntry(
+        pages: Pages,
+        item: DiaryEntry,
+        imageEdge: Int,
+        framesPerVideo: Int,
+        sentVideos: Map<Attachment, String>,
+    ) {
         val time = "${formatDate(item.entry.createdAt, locale)}, ${formatTime(item.entry.createdAt, locale)}"
         pages.text(time, datePaint, after = 3f, keepWithNext = 50f)
         context.exportNote(item)?.let { pages.text(it, notePaint, after = 4f, keepWithNext = 30f) }
@@ -78,6 +96,10 @@ class PdfExport(private val context: Context, private val file: (Attachment) -> 
         item.images.forEach { image -> load(file(image), imageEdge)?.let(pages::image) }
         if (framesPerVideo > 0) {
             item.videos.forEach { video ->
+                sentVideos[video]?.let {
+                    pages.text(context.getString(R.string.video_file, it), notePaint, after = 4f)
+                    return@forEach
+                }
                 val frames = videoFrames(file(video), video.durationMs, framesPerVideo, imageEdge)
                 if (frames.isEmpty()) return@forEach
                 val label = context.getString(R.string.video_frames, formatDuration(video.durationMs))

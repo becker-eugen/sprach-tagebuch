@@ -51,6 +51,8 @@
     <string name="export_failed">The file could not be saved.</string>
     <string name="ai_pictures">Include pictures</string>
     <string name="ai_pictures_hint">The AI gets a PDF file with text and pictures. Videos are sent as up to three still images, without sound.</string>
+    <string name="ai_pictures_only_hint">The AI gets a PDF file with text and pictures.</string>
+    <string name="video_file">Video as a separate file: %1$s</string>
     <string name="ai_videos">Include whole videos</string>
     <string name="ai_videos_hint">Only works with AI apps that accept videos: Gemini up to 5 minutes for free, ChatGPT depending on the account. Leave this off for Claude. At most the 9 newest videos are sent.</string>
     <string name="ai_pdf_failed">The PDF file could not be created.</string>
