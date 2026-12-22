@@ -18,8 +18,8 @@ android {
         applicationId = "app.sprachtagebuch"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "3.3"
+        versionCode = 10
+        versionName = "3.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

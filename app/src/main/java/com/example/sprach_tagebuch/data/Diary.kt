@@ -47,9 +47,10 @@ enum class Mood(val symbol: String) {
     ANGRY("😠"),
 }
 
-enum class AttachmentKind { IMAGE, AUDIO }
+/** Die Namen stehen in Datenbank und Sicherung, also nicht umbenennen. */
+enum class AttachmentKind { IMAGE, AUDIO, VIDEO }
 
-/** Ein Bild oder Audio-Memo. Die Datei selbst liegt im privaten Ordner der App. */
+/** Ein Bild, Video oder Audio-Memo. Die Datei selbst liegt im privaten Ordner der App. */
 @Entity(
     tableName = "attachments",
     foreignKeys = [
@@ -77,6 +78,10 @@ data class DiaryEntry(
 ) {
     val images get() = attachments.filter { it.kind == AttachmentKind.IMAGE }
     val memos get() = attachments.filter { it.kind == AttachmentKind.AUDIO }
+    val videos get() = attachments.filter { it.kind == AttachmentKind.VIDEO }
+
+    /** Das Bild für die Liste: ein Foto, sonst der Anfang eines Videos. */
+    val cover get() = images.firstOrNull() ?: videos.firstOrNull()
     val isBlank get() = entry.text.isBlank() && entry.mood == null && entry.tags.isEmpty() && attachments.isEmpty()
 }
 

@@ -9,7 +9,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 ## Funktionen
 
 - Einträge diktieren oder tippen, durchsuchen, bearbeiten und löschen
-- Audio-Memos, Fotos aus Kamera oder Galerie und Links
+- Audio-Memos, Fotos aus Kamera oder Galerie, Videos und Links
 - Stimmung pro Eintrag, Kalenderansicht und Stimmungsübersicht pro Monat
 - Schlagwörter zum Filtern und Rückblick auf Einträge vom selben Tag
 - App-Sperre mit Fingerabdruck, Gesicht oder PIN
@@ -22,7 +22,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 
 ## Datenschutz
 
-Einträge, Bilder und Audio-Memos liegen nur im privaten Speicher der App, verlassen ihn nur beim Teilen, Exportieren oder Sichern und werden nicht automatisch in die Cloud gesichert. Die App hat keine Internet-Berechtigung.
+Einträge, Bilder, Videos und Audio-Memos liegen nur im privaten Speicher der App, verlassen ihn nur beim Teilen, Exportieren oder Sichern und werden nicht automatisch in die Cloud gesichert. Die App hat keine Internet-Berechtigung.
 
 Zum Diktieren nutzt sie die Spracherkennung des Handys. Fehlt dort das Offline-Sprachpaket, kann diese Gesprochenes an ihren Anbieter senden, meist Google.
 

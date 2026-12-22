@@ -59,6 +59,26 @@ class DiaryRepository(private val context: Context, private val dao: DiaryDao) {
         }
     }
 
+    /** Übernimmt ein aufgenommenes Video unverändert. [source] ist danach verschoben. */
+    suspend fun addVideo(entryId: Long, source: File) = withContext(Dispatchers.IO) {
+        if (source.length() == 0L) throw IOException("Video ist leer")
+        val target = File(folder, "${UUID.randomUUID()}.mp4")
+        try {
+            if (!source.renameTo(target)) source.copyTo(target)
+            dao.insert(
+                Attachment(
+                    entryId = entryId,
+                    kind = AttachmentKind.VIDEO,
+                    fileName = target.name,
+                    durationMs = videoDuration(target),
+                ),
+            )
+        } catch (e: Exception) {
+            target.delete()
+            throw e
+        }
+    }
+
     suspend fun delete(attachment: Attachment) {
         dao.deleteAttachment(attachment.id)
         withContext(Dispatchers.IO) { file(attachment).delete() }

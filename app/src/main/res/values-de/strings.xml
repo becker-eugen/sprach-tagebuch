@@ -14,7 +14,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="insert">Einfügen</string>
     <string name="delete_entry_title">Eintrag löschen?</string>
-    <string name="delete_entry_text">Text, Bilder und Audio-Memos dieses Eintrags sind danach endgültig weg.</string>
+    <string name="delete_entry_text">Text, Bilder, Videos und Audio-Memos dieses Eintrags sind danach endgültig weg.</string>
     <string name="delete_image_title">Bild löschen?</string>
     <string name="delete_memo_title">Audio-Memo löschen?</string>
     <string name="dictate">Diktieren</string>
@@ -23,6 +23,13 @@
     <string name="memo_short">Audio</string>
     <string name="picture">Bild</string>
     <string name="camera">Kamera</string>
+    <string name="photo">Foto</string>
+    <string name="video">Video</string>
+    <string name="pause">Pause</string>
+    <string name="video_position">Stelle im Video</string>
+    <string name="delete_video_title">Video löschen?</string>
+    <string name="error_video">Das Video konnte nicht eingefügt werden.</string>
+    <string name="error_play">Das Video lässt sich nicht abspielen.</string>
     <string name="link">Link</string>
     <string name="link_title">Link einfügen</string>
     <string name="listening">Ich höre zu …</string>
@@ -47,7 +54,7 @@
     <string name="app_language">Sprache der App</string>
     <string name="speech_language">Sprache beim Diktieren</string>
     <string name="like_phone">Wie auf dem Handy</string>
-    <string name="privacy_note">Einträge, Bilder und Audio-Memos liegen nur auf diesem Handy. Das Diktieren nutzt die Spracherkennung deines Handys. Fehlt das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.</string>
+    <string name="privacy_note">Einträge, Bilder, Videos und Audio-Memos liegen nur auf diesem Handy. Das Diktieren nutzt die Spracherkennung deines Handys. Fehlt das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.</string>
     <string name="error_permission">Ohne Mikrofon-Zugriff kannst du nur tippen. Erlauben kannst du ihn in den App-Einstellungen des Handys.</string>
     <string name="error_no_recognizer">Auf diesem Handy fehlt eine Spracherkennung. Installiere oder aktiviere die Google-App oder nimm ein Audio-Memo auf.</string>
     <string name="error_network">Die Spracherkennung hat keine Verbindung. Lade das Offline-Sprachpaket oder geh online.</string>
@@ -57,7 +64,7 @@
     <string name="error_image">Mindestens ein Bild konnte nicht eingefügt werden.</string>
     <string name="error_open">Keine passende App gefunden.</string>
     <string name="backup">Sicherung</string>
-    <string name="backup_hint">Eine Datei mit allen Einträgen, Bildern und Audio-Memos, mit Passwort geschützt. Ein guter Ort dafür ist Google Drive.</string>
+    <string name="backup_hint">Eine Datei mit allen Einträgen, Bildern, Videos und Audio-Memos, mit Passwort geschützt. Ein guter Ort dafür ist Google Drive.</string>
     <string name="backup_last">Letzte Sicherung: %1$s</string>
     <string name="backup_never">Noch keine Sicherung</string>
     <string name="backup_create">Sicherung erstellen</string>
@@ -156,6 +163,10 @@
     <plurals name="images">
         <item quantity="one">%d Bild</item>
         <item quantity="other">%d Bilder</item>
+    </plurals>
+    <plurals name="videos">
+        <item quantity="one">%d Video</item>
+        <item quantity="other">%d Videos</item>
     </plurals>
     <plurals name="memos">
         <item quantity="one">%d Audio-Memo</item>

@@ -82,7 +82,7 @@ fun CalendarView(entries: List<DiaryEntry>, file: (Attachment) -> File, onOpen: 
             }
         }
         items(ofDay, key = { it.entry.id }) { item ->
-            EntryCard(item, item.images.firstOrNull()?.let(file)) { onOpen(item.entry.id) }
+            EntryCard(item, item.cover?.let(file)) { onOpen(item.entry.id) }
         }
         if (moods.isNotEmpty()) item(key = "moods") { MoodHistory(moods) }
     }

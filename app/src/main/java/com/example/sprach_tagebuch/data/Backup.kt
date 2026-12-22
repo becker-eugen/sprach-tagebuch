@@ -11,6 +11,7 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.UUID
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
@@ -31,6 +32,8 @@ class Backup(
             // Sicherung bleibt so als unvollständig erkennbar.
             val encrypted = EncryptingStream(out, password)
             val zip = ZipOutputStream(encrypted)
+            // Fotos, Videos und Ton sind schon komprimiert, mehr Aufwand kostet nur Zeit.
+            zip.setLevel(Deflater.BEST_SPEED)
             zip.putNextEntry(ZipEntry(INDEX))
             zip.write(toJson(entries).toString().toByteArray())
             zip.closeEntry()
@@ -99,7 +102,8 @@ class Backup(
                         if (!file.exists()) continue
                         val target = File(folder, "${UUID.randomUUID()}.${file.extension}")
                         copied += target
-                        file.copyTo(target)
+                        // Verschieben statt kopieren, sonst bräuchten Videos kurz den doppelten Platz.
+                        if (!file.renameTo(target)) file.copyTo(target)
                         dao.insert(attachment.copy(id = 0, entryId = id, fileName = target.name))
                     }
                     added++
@@ -114,7 +118,7 @@ class Backup(
 
     /** Zwei Einträge gelten als gleich, wenn Zeitpunkt, Text und Zahl der Anhänge übereinstimmen. */
     private fun fingerprint(item: DiaryEntry) =
-        listOf(item.entry.createdAt, item.entry.text, item.images.size, item.memos.size)
+        listOf(item.entry.createdAt, item.entry.text, item.images.size, item.memos.size, item.videos.size)
 
     private fun toJson(entries: List<DiaryEntry>) = JSONObject()
         .put("version", 1)
@@ -179,6 +183,6 @@ class Backup(
         const val FILES = "dateien/"
 
         /** Nur eigene Dateinamen zulassen, damit eine Datei nie außerhalb des Ordners landet. */
-        val SAFE_NAME = Regex("[0-9a-f-]{36}\\.(jpg|m4a)")
+        val SAFE_NAME = Regex("[0-9a-f-]{36}\\.(jpg|m4a|mp4)")
     }
 }

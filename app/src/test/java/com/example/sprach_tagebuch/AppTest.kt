@@ -60,6 +60,9 @@ class AppTest {
 
     @Before
     fun setUp() {
+        // Jeder Test hat eigene Ordner, FileProvider merkt sich aber die des ersten.
+        val cache = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+        (cache.get(null) as MutableMap<*, *>).clear()
         shadowOf(app as Application).grantPermissions(Manifest.permission.RECORD_AUDIO)
         val service = ComponentName(app, "FakeRecognition")
         shadowOf(app.packageManager).addServiceIfNotPresent(service)
@@ -244,11 +247,13 @@ class AppTest {
     @Test
     fun `Sicherung mit Anhaengen kommt vollstaendig zurueck`() {
         val photo = kotlin.random.Random(1).nextBytes(700_000)
+        val film = kotlin.random.Random(2).nextBytes(900_000)
         val id = runBlocking {
             val id = app.repository.create(1_000_000)
             app.repository.saveText(id, "Привет, schöner Tag")
             val memo = app.repository.newAudioFile().apply { writeBytes(photo) }
             app.repository.addAudio(id, memo, 4200)
+            app.repository.addVideo(id, File(app.cacheDir, "film.mp4").apply { writeBytes(film) })
             app.repository.saveMood(id, Mood.CALM)
             app.repository.saveTags(id, listOf("Familie", "Отпуск"))
             id
@@ -280,6 +285,7 @@ class AppTest {
         assertEquals(listOf("Familie", "Отпуск"), back.entry.tags)
         assertEquals(4200L, back.memos.single().durationMs)
         assertTrue(photo.contentEquals(app.repository.file(back.memos.single()).readBytes()))
+        assertTrue(film.contentEquals(app.repository.file(back.videos.single()).readBytes()))
         assertEquals(0, runBlocking { app.backup.restore(file.inputStream(), "geheim123") })
     }
 
@@ -754,12 +760,14 @@ class AppTest {
 
         // Abgebrochen: nichts kommt dazu, nichts bleibt liegen.
         rule.onNodeWithText("Kamera").performClick()
+        rule.onNodeWithText("Foto").performClick()
         val cancelled = shadowOf(rule.activity).nextStartedActivityForResult.intent
         rule.runOnUiThread { shadowOf(rule.activity).receiveResult(cancelled, android.app.Activity.RESULT_CANCELED, null) }
         waitFor { folder.listFiles()!!.isEmpty() }
         assertTrue(saved().single().images.isEmpty())
 
         rule.onNodeWithText("Kamera").performClick()
+        rule.onNodeWithText("Foto").performClick()
         val request = shadowOf(rule.activity).nextStartedActivityForResult.intent
         assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, request.action)
         @Suppress("DEPRECATION")
@@ -777,8 +785,8 @@ class AppTest {
         val id = write("Ausflug", System.currentTimeMillis())
         val file = File(app.cacheDir, "camera/x.jpg").apply { parentFile!!.mkdirs() }
         file.outputStream().use { Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
-        val state = androidx.lifecycle.SavedStateHandle(mapOf("open_id" to id, "photo_entry" to id, "photo_file" to file.path))
-        rule.runOnUiThread { DiaryViewModel(app, state).finishPhoto(true) }
+        val state = androidx.lifecycle.SavedStateHandle(mapOf("open_id" to id, "capture_entry" to id, "capture_file" to file.path))
+        rule.runOnUiThread { DiaryViewModel(app, state).finishCapture(true) }
         waitFor { saved().single().images.size == 1 }
     }
 
@@ -789,5 +797,49 @@ class AppTest {
         waitFor { model.editor != null }
         rule.onNodeWithText("Link").assertIsDisplayed()
         screenshot("22-schmal")
+    }
+
+    @Test
+    fun `Video aus der Kamera landet im Eintrag und laesst sich ansehen und loeschen`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Kamera").performClick()
+        rule.onNodeWithText("Video").assertIsDisplayed()
+        screenshot("23-foto-oder-video")
+        rule.onNodeWithText("Video").performClick()
+        val request = shadowOf(rule.activity).nextStartedActivityForResult.intent
+        assertEquals(android.provider.MediaStore.ACTION_VIDEO_CAPTURE, request.action)
+        @Suppress("DEPRECATION")
+        val target = request.getParcelableExtra<android.net.Uri>(android.provider.MediaStore.EXTRA_OUTPUT)!!
+        val folder = File(app.cacheDir, "camera")
+        File(folder, target.lastPathSegment!!).writeText("film")
+        rule.runOnUiThread { shadowOf(rule.activity).receiveResult(request, android.app.Activity.RESULT_OK, null) }
+        waitFor { saved().single().videos.size == 1 && folder.listFiles()!!.isEmpty() }
+        val file = app.repository.file(saved().single().videos.single())
+        assertEquals("film", file.readText())
+
+        waitFor { rule.onAllNodes(hasContentDescription("Video")).fetchSemanticsNodes().isNotEmpty() }
+        screenshot("24-video-im-eintrag")
+        rule.onNodeWithContentDescription("Video").performClick()
+        rule.onNodeWithContentDescription("Stelle im Video").assertIsDisplayed()
+        screenshot("25-video-ansehen")
+        rule.onAllNodes(hasContentDescription("Löschen"))[1].performClick()
+        rule.onNodeWithText("Video löschen?").assertIsDisplayed()
+        rule.onNodeWithText("Löschen").performClick()
+        waitFor { saved().single().videos.isEmpty() && !file.exists() }
+
+        // Ein Video ohne Inhalt wird gemeldet und nicht behalten.
+        rule.runOnUiThread { model.newCapture(true); model.finishCapture(true) }
+        waitFor { shown("Das Video konnte nicht eingefügt werden.") }
+        assertTrue(saved().single().videos.isEmpty())
+    }
+
+    @Test
+    fun `Liste zeigt ein Video, wenn es kein Foto gibt`() {
+        val id = write("Am See", System.currentTimeMillis())
+        runBlocking { app.repository.addVideo(id, File(app.cacheDir, "v.mp4").apply { writeText("film") }) }
+        waitFor { shown("1 Video") }
+        rule.onNodeWithContentDescription("Video", useUnmergedTree = true).assertExists()
+        screenshot("26-liste-video")
     }
 }

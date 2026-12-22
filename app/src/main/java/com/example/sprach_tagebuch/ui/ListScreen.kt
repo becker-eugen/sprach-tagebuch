@@ -141,7 +141,7 @@ fun ListScreen(
                             )
                         }
                         items(inMonth, key = { it.entry.id }) { entry ->
-                            EntryCard(entry, entry.images.firstOrNull()?.let(model::file)) {
+                            EntryCard(entry, entry.cover?.let(model::file)) {
                                 model.open(entry.entry.id)
                             }
                         }
@@ -254,7 +254,7 @@ internal fun EntryCard(item: DiaryEntry, image: File?, onClick: () -> Unit) {
                 ?: MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
     ) {
-        if (image != null) StoredImage(image, 1000, Modifier.fillMaxWidth().height(190.dp))
+        if (image != null) StoredImage(image, 1000, Modifier.fillMaxWidth().height(190.dp), video = item.images.isEmpty())
         Row(Modifier.padding(16.dp)) {
             Column(Modifier.width(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(

@@ -1,6 +1,6 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.3
+Für Version 3.4
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
@@ -63,8 +63,9 @@ Tippe auf **+ Schlagwort** und gib ein Wort ein, zum Beispiel „Familie“ oder
 ### Audio, Kamera, Bild und Link
 
 - **Audio** nimmt deine Stimme auf, ohne sie in Text umzuwandeln.
-- **Kamera** öffnet die Kamera deines Handys. Bestätige das Foto dort, dann landet es im Eintrag. Es liegt nur im Tagebuch, nicht in deiner Galerie.
+- **Kamera** fragt, ob du ein Foto oder ein Video aufnehmen willst, und öffnet dann die Kamera deines Handys. Bestätige die Aufnahme dort, dann landet sie im Eintrag. Sie liegt nur im Tagebuch, nicht in deiner Galerie.
 - **Bild** fügt Fotos aus deiner Galerie ein, bis zu zehn auf einmal. Die App speichert eine eigene, verkleinerte Kopie.
+- **Videos** erkennst du am Abspielsymbol. Ein Tipp darauf spielt sie ab. Lange Videos brauchen viel Speicherplatz und machen auch die Sicherung groß.
 - **Link** fügt eine Internetadresse ein, die du später antippen kannst.
 
 ### Teilen und löschen
@@ -86,7 +87,7 @@ Im Kalender steht unter den Einträgen des Tages, wie oft du welche Stimmung im 
 
 ## Sicherung
 
-Die Sicherung ist eine einzige Datei mit allen Einträgen, Bildern und Audio-Memos. Sie ist mit deinem Passwort verschlüsselt.
+Die Sicherung ist eine einzige Datei mit allen Einträgen, Bildern, Videos und Audio-Memos. Sie ist mit deinem Passwort verschlüsselt.
 
 **Sicherung erstellen**
 
@@ -133,9 +134,9 @@ Das Diktat beginnt sofort, und zwar in der zuletzt gewählten Sprache. Ist die A
 
 <img src="bilder/export.png" alt="Export und PDF" width="260">
 
-- **An eine KI senden:** Wähle einen Zeitraum und danach zum Beispiel die Claude-App. Die Texte gehen dann an diesen Anbieter. Bilder und Aufnahmen werden nicht mitgeschickt.
+- **An eine KI senden:** Wähle einen Zeitraum und danach zum Beispiel die Claude-App. Die Texte gehen dann an diesen Anbieter. Bilder, Videos und Aufnahmen werden nicht mitgeschickt.
 - **Als Textdatei speichern:** speichert die Texte des Zeitraums.
-- **Als PDF speichern:** erstellt ein Tagebuch mit Bildern für einen Monat oder ein Jahr, zum Lesen oder Ausdrucken.
+- **Als PDF speichern:** erstellt ein Tagebuch mit Bildern für einen Monat oder ein Jahr, zum Lesen oder Ausdrucken. Videos sind darin nur erwähnt.
 
 Textdatei und PDF sind **nicht** mit einem Passwort geschützt. Mit ihnen kannst du auch keine Einträge zurückholen, dafür brauchst du die Sicherung.
 
@@ -148,7 +149,7 @@ Textdatei und PDF sind **nicht** mit einem Passwort geschützt. Mit ihnen kannst
 
 ## Datenschutz
 
-Einträge, Bilder und Audio-Memos liegen nur auf deinem Handy. Die App selbst hat keinen Zugang zum Internet. Sie verlassen das Handy nur, wenn du sie teilst, exportierst oder eine Sicherung an einem Online-Speicherort ablegst.
+Einträge, Bilder, Videos und Audio-Memos liegen nur auf deinem Handy. Die App selbst hat keinen Zugang zum Internet. Sie verlassen das Handy nur, wenn du sie teilst, exportierst oder eine Sicherung an einem Online-Speicherort ablegst.
 
 Beim Diktieren arbeitet die Spracherkennung deines Handys. Fehlt dort das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.
 

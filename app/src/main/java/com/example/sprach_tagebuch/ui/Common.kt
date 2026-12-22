@@ -13,6 +13,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,19 +27,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.DiaryRepository
 import com.example.sprach_tagebuch.data.Mood
+import com.example.sprach_tagebuch.data.videoFrame
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -49,11 +55,19 @@ fun ActionIcon(@DrawableRes icon: Int, @StringRes label: Int, modifier: Modifier
     }
 }
 
-/** Zeigt ein gespeichertes Bild und lädt es nur so groß wie nötig. */
+/** Zeigt ein gespeichertes Bild oder den Anfang eines Videos und lädt nur so groß wie nötig. */
 @Composable
-fun StoredImage(file: File, maxEdge: Int, modifier: Modifier, scale: ContentScale = ContentScale.Crop) {
+fun StoredImage(
+    file: File,
+    maxEdge: Int,
+    modifier: Modifier,
+    scale: ContentScale = ContentScale.Crop,
+    video: Boolean = false,
+) {
+    val label = stringResource(if (video) R.string.video else R.string.picture)
     val bitmap by produceState<ImageBitmap?>(null, file, maxEdge) {
         value = withContext(Dispatchers.IO) {
+            if (video) return@withContext videoFrame(file, maxEdge)?.asImageBitmap()
             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, options)
             options.inSampleSize = DiaryRepository.sampleSize(options.outWidth, options.outHeight, maxEdge)
@@ -61,9 +75,18 @@ fun StoredImage(file: File, maxEdge: Int, modifier: Modifier, scale: ContentScal
             BitmapFactory.decodeFile(file.path, options)?.asImageBitmap()
         }
     }
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant)) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         bitmap?.let {
-            Image(it, contentDescription = stringResource(R.string.picture), Modifier.matchParentSize(), contentScale = scale)
+            // Beim Video trägt das Symbol den Namen, denn ein Standbild gibt es nicht immer.
+            Image(it, contentDescription = label.takeUnless { video }, Modifier.matchParentSize(), contentScale = scale)
+        }
+        if (video) {
+            Icon(
+                painterResource(R.drawable.ic_play),
+                contentDescription = label,
+                Modifier.background(Color.Black.copy(alpha = 0.55f), CircleShape).padding(10.dp),
+                tint = Color.White,
+            )
         }
     }
 }
@@ -105,6 +128,7 @@ fun rememberMicrophone(onDenied: () -> Unit): (() -> Unit) -> Unit {
 
 fun Context.attachmentNote(entry: DiaryEntry): String? = listOfNotNull(
     entry.images.size.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.images, it, it) },
+    entry.videos.size.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.videos, it, it) },
     entry.memos.size.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.memos, it, it) },
 ).joinToString(", ").ifEmpty { null }
 

@@ -36,6 +36,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -79,6 +81,7 @@ import com.example.sprach_tagebuch.Editor
 import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.audio.Dictation
 import com.example.sprach_tagebuch.data.Attachment
+import com.example.sprach_tagebuch.data.AttachmentKind
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Mood
 import com.example.sprach_tagebuch.text.allTags
@@ -100,14 +103,15 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
     val shareTitle = stringResource(R.string.share_entry)
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var askLink by rememberSaveable { mutableStateOf(false) }
-    var openImage by remember { mutableStateOf<Attachment?>(null) }
+    var openPicture by remember { mutableStateOf<Attachment?>(null) }
     var memoToDelete by remember { mutableStateOf<Attachment?>(null) }
     val withMicrophone = rememberMicrophone(onDenied = { model.message = R.string.error_permission })
     val pickImages = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) {
         model.addImages(it)
     }
-    // Fotografiert wird in der Kamera-App des Handys, deshalb braucht diese App keine Kamera-Erlaubnis.
-    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { model.finishPhoto(it) }
+    // Aufgenommen wird in der Kamera-App des Handys, deshalb braucht diese App keine Kamera-Erlaubnis.
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { model.finishCapture(it) }
+    val takeVideo = rememberLauncherForActivityResult(ActivityResultContracts.CaptureVideo()) { model.finishCapture(it) }
 
     BackHandler { model.close() }
 
@@ -162,7 +166,11 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
                     field()
                 },
             )
-            Images(model, entry?.images.orEmpty()) { openImage = it }
+            Pictures(model, entry?.run { images + videos }.orEmpty()) {
+                // Ein Video soll weder gegen ein Memo anspielen noch in eine Aufnahme geraten.
+                if (it.kind == AttachmentKind.VIDEO) model.pauseAndSave()
+                openPicture = it
+            }
             entry?.memos.orEmpty().forEach { memo ->
                 MemoRow(
                     memo,
@@ -180,12 +188,12 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
             model = model,
             onDictate = { withMicrophone(model::toggleDictation) },
             onMemo = { withMicrophone(model::toggleRecording) },
-            onCamera = {
-                model.newPhoto()?.let { target ->
+            onCamera = { video ->
+                model.newCapture(video)?.let { target ->
                     try {
-                        takePhoto.launch(target)
+                        (if (video) takeVideo else takePhoto).launch(target)
                     } catch (_: ActivityNotFoundException) {
-                        model.finishPhoto(false)
+                        model.finishCapture(false)
                         model.message = R.string.error_open
                     }
                 }
@@ -218,22 +226,24 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
             model.insertLink(it)
         }
     }
-    openImage?.let { image -> ImageDialog(model, image) { openImage = null } }
+    openPicture?.let { picture -> PictureDialog(model, picture) { openPicture = null } }
 }
 
+/** Fotos und Videos nebeneinander. */
 @Composable
-private fun Images(model: DiaryViewModel, images: List<Attachment>, onOpen: (Attachment) -> Unit) {
-    if (images.isEmpty()) return
+private fun Pictures(model: DiaryViewModel, pictures: List<Attachment>, onOpen: (Attachment) -> Unit) {
+    if (pictures.isEmpty()) return
     LazyRow(
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(horizontal = 20.dp),
     ) {
-        items(images, key = { it.id }) { image ->
+        items(pictures, key = { it.id }) { picture ->
             StoredImage(
-                model.file(image),
+                model.file(picture),
                 600,
-                Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpen(image) },
+                Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpen(picture) },
+                video = picture.kind == AttachmentKind.VIDEO,
             )
         }
     }
@@ -377,7 +387,7 @@ private fun Tools(
     model: DiaryViewModel,
     onDictate: () -> Unit,
     onMemo: () -> Unit,
-    onCamera: () -> Unit,
+    onCamera: (video: Boolean) -> Unit,
     onImage: () -> Unit,
     onLink: () -> Unit,
 ) {
@@ -399,11 +409,26 @@ private fun Tools(
                 active = recording,
                 onClick = onMemo,
             )
-            Tool(R.drawable.ic_camera, stringResource(R.string.camera), onClick = onCamera)
+            var choose by remember { mutableStateOf(false) }
+            Tool(R.drawable.ic_camera, stringResource(R.string.camera), onClick = { choose = true }) {
+                DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
+                    CameraChoice(R.drawable.ic_camera, R.string.photo) { choose = false; onCamera(false) }
+                    CameraChoice(R.drawable.ic_video, R.string.video) { choose = false; onCamera(true) }
+                }
+            }
             Tool(R.drawable.ic_image, stringResource(R.string.picture), onClick = onImage)
             Tool(R.drawable.ic_link, stringResource(R.string.link), onClick = onLink)
         }
     }
+}
+
+@Composable
+private fun CameraChoice(icon: Int, label: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(label)) },
+        leadingIcon = { Icon(painterResource(icon), null) },
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -413,6 +438,7 @@ private fun RowScope.Tool(
     active: Boolean = false,
     prominent: Boolean = false,
     onClick: () -> Unit,
+    menu: @Composable () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val background = when {
@@ -436,6 +462,7 @@ private fun RowScope.Tool(
             Icon(painterResource(icon), null, Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
         }
         Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        menu()
     }
 }
 
@@ -464,7 +491,8 @@ private fun LinkDialog(onDismiss: () -> Unit, onInsert: (String) -> Unit) {
 }
 
 @Composable
-private fun ImageDialog(model: DiaryViewModel, image: Attachment, onDismiss: () -> Unit) {
+private fun PictureDialog(model: DiaryViewModel, picture: Attachment, onDismiss: () -> Unit) {
+    val video = picture.kind == AttachmentKind.VIDEO
     var confirm by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
@@ -473,13 +501,23 @@ private fun ImageDialog(model: DiaryViewModel, image: Attachment, onDismiss: () 
                     ActionIcon(R.drawable.ic_close, R.string.back, onClick = onDismiss)
                     ActionIcon(R.drawable.ic_delete, R.string.delete) { confirm = true }
                 }
-                StoredImage(model.file(image), 2048, Modifier.weight(1f).fillMaxWidth(), ContentScale.Fit)
+                if (video) {
+                    VideoPlayer(model.file(picture), Modifier.weight(1f)) {
+                        onDismiss()
+                        model.message = R.string.error_play
+                    }
+                } else {
+                    StoredImage(model.file(picture), 2048, Modifier.weight(1f).fillMaxWidth(), ContentScale.Fit)
+                }
             }
         }
         if (confirm) {
-            ConfirmDelete(R.string.delete_image_title, onDismiss = { confirm = false }) {
+            ConfirmDelete(
+                if (video) R.string.delete_video_title else R.string.delete_image_title,
+                onDismiss = { confirm = false },
+            ) {
                 onDismiss()
-                model.deleteAttachment(image)
+                model.deleteAttachment(picture)
             }
         }
     }

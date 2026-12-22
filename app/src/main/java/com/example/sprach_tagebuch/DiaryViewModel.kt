@@ -455,31 +455,34 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         }
     }
 
-    /** Legt eine leere Datei an, in die die Kamera-App das Foto schreibt. */
-    fun newPhoto(): Uri? {
+    /** Legt eine leere Datei an, in die die Kamera-App das Foto oder Video schreibt. */
+    fun newCapture(video: Boolean): Uri? {
         val open = editor ?: return null
         val folder = File(app.cacheDir, "camera").apply { mkdirs() }
         // Reste von abgebrochenen Aufnahmen.
         folder.listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > DAY) it.delete() }
-        val photo = File(folder, "${UUID.randomUUID()}.jpg")
+        val file = File(folder, "${UUID.randomUUID()}.${if (video) VIDEO else "jpg"}")
         // Manche Handys beenden die App, während die Kamera offen ist. Danach muss beides noch bekannt sein.
-        saved[PHOTO_ENTRY] = open.id
-        saved[PHOTO_FILE] = photo.path
-        return FileProvider.getUriForFile(app, "${app.packageName}.files", photo)
+        saved[CAPTURE_ENTRY] = open.id
+        saved[CAPTURE_FILE] = file.path
+        return FileProvider.getUriForFile(app, "${app.packageName}.files", file)
     }
 
-    fun finishPhoto(taken: Boolean) {
-        val id = saved.remove<Long>(PHOTO_ENTRY) ?: return
-        val photo = File(saved.remove<String>(PHOTO_FILE) ?: return)
+    fun finishCapture(taken: Boolean) {
+        val id = saved.remove<Long>(CAPTURE_ENTRY) ?: return
+        val file = File(saved.remove<String>(CAPTURE_FILE) ?: return)
+        val video = file.extension == VIDEO
         app.scope.launch {
             try {
-                if (taken) repository.addImage(id, Uri.fromFile(photo))
+                if (taken) {
+                    if (video) repository.addVideo(id, file) else repository.addImage(id, Uri.fromFile(file))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                message = R.string.error_image
+                message = if (video) R.string.error_video else R.string.error_image
             } finally {
-                withContext(Dispatchers.IO) { photo.delete() }
+                withContext(Dispatchers.IO) { file.delete() }
             }
         }
     }
@@ -499,8 +502,9 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
 
     private companion object {
         const val OPEN_ID = "open_id"
-        const val PHOTO_ENTRY = "photo_entry"
-        const val PHOTO_FILE = "photo_file"
+        const val CAPTURE_ENTRY = "capture_entry"
+        const val CAPTURE_FILE = "capture_file"
+        const val VIDEO = "mp4"
         const val DAY = 24 * 60 * 60 * 1000L
     }
 }
