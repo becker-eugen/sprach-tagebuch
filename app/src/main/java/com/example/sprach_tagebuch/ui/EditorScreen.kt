@@ -85,6 +85,7 @@ import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Language
 import com.example.sprach_tagebuch.data.Mood
+import com.example.sprach_tagebuch.text.allTags
 import com.example.sprach_tagebuch.text.exportText
 import com.example.sprach_tagebuch.text.findLinks
 import com.example.sprach_tagebuch.text.formatDate
@@ -96,7 +97,8 @@ import com.example.sprach_tagebuch.ui.theme.moodTint
 import kotlinx.coroutines.delay
 
 @Composable
-fun EditorScreen(model: DiaryViewModel, editor: Editor, entry: DiaryEntry?) {
+fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry>) {
+    val entry = entries.firstOrNull { it.entry.id == editor.id }
     val context = LocalContext.current
     val locale = currentLocale()
     val shareTitle = stringResource(R.string.share_entry)
@@ -133,7 +135,9 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entry: DiaryEntry?) {
                 )
             }
             ActionIcon(R.drawable.ic_share, R.string.share_entry) {
-                val current = entry?.copy(entry = entry.entry.copy(text = editor.text.text, mood = editor.mood))
+                val current = entry?.copy(
+                    entry = entry.entry.copy(text = editor.text.text, mood = editor.mood, tags = editor.tags),
+                )
                 if (current != null && !current.isBlank) {
                     val text = exportText(listOf(current), locale) { context.exportNote(it) }
                     if (!context.shareText(text, shareTitle)) {
@@ -146,6 +150,7 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entry: DiaryEntry?) {
 
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             MoodPicker(editor.mood, model::chooseMood)
+            TagEditor(editor.tags, remember(entries) { allTags(entries) }, model::changeTags)
             BasicTextField(
                 value = editor.text,
                 onValueChange = model::changeText,

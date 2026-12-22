@@ -100,6 +100,45 @@
     <string name="color_sea">Meerblau</string>
     <string name="color_berry">Beere</string>
     <string name="color_sand">Sand</string>
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_hint">Tagebuch entsperren</string>
+    <string name="locked_title">Das Tagebuch ist gesperrt</string>
+    <string name="app_lock">App-Sperre</string>
+    <string name="app_lock_switch">Mit Fingerabdruck, Gesicht oder PIN</string>
+    <string name="app_lock_hint">Fragt bei jedem Öffnen der App. Es gilt die Displaysperre deines Handys.</string>
+    <string name="lock_needs_pin">Richte zuerst in den Handy-Einstellungen eine Displaysperre ein.</string>
+    <string name="reminder">Tägliche Erinnerung</string>
+    <string name="reminder_switch">Jeden Tag erinnern</string>
+    <string name="reminder_time">Uhrzeit: %1$s</string>
+    <string name="reminder_time_title">Uhrzeit wählen</string>
+    <string name="reminder_hint">Die Nachricht kann ein paar Minuten später kommen, weil Android Akku spart.</string>
+    <string name="reminder_title">Zeit für dein Tagebuch</string>
+    <string name="reminder_text">Zum Öffnen tippen</string>
+    <string name="reminder_blocked">Benachrichtigungen sind ausgeschaltet. Erlaube sie in den App-Einstellungen des Handys.</string>
+    <string name="ok">OK</string>
+    <string name="widget_description">Startet sofort ein neues Diktat</string>
+    <string name="backup_due_title">Zeit für eine Sicherung</string>
+    <string name="backup_due_text">Neue Einträge sind noch nicht gesichert. Geht das Handy verloren, sind sie weg.</string>
+    <string name="backup_now">Jetzt sichern</string>
+    <string name="later">Später</string>
+    <string name="tag">Schlagwort</string>
+    <string name="tag_add">Schlagwort hinzufügen</string>
+    <string name="tag_remove">%1$s entfernen</string>
+    <string name="tag_example">Zum Beispiel Familie oder Urlaub</string>
+    <string name="add">Hinzufügen</string>
+    <string name="tags_note">Schlagwörter: %1$s</string>
+    <string name="month_ago">Heute vor einem Monat</string>
+    <string name="mood_history">Stimmung im Monat</string>
+    <string name="pdf">Tagebuch als PDF</string>
+    <string name="pdf_month">Ein Monat</string>
+    <string name="pdf_year">Ein Jahr</string>
+    <string name="pdf_previous">Früher</string>
+    <string name="pdf_next">Später</string>
+    <string name="pdf_save">Als PDF speichern</string>
+    <string name="pdf_hint">Mit Bildern, zum Lesen oder Ausdrucken. Die Datei hat kein Passwort.</string>
+    <string name="pdf_title">Tagebuch %1$s</string>
+    <string name="pdf_working">Die PDF-Datei wird erstellt …</string>
+    <string name="pdf_saved">PDF gespeichert</string>
     <string-array name="day_questions">
         <item>Wie geht es dir heute?</item>
         <item>Was geht dir durch den Kopf?</item>
@@ -114,5 +153,9 @@
     <plurals name="memos">
         <item quantity="one">%d Audio-Memo</item>
         <item quantity="other">%d Audio-Memos</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">Heute vor einem Jahr</item>
+        <item quantity="other">Heute vor %d Jahren</item>
     </plurals>
 </resources>

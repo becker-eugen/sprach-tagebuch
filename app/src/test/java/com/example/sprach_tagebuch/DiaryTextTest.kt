@@ -4,6 +4,14 @@ import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.AttachmentKind
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Entry
+import com.example.sprach_tagebuch.data.Mood
+import com.example.sprach_tagebuch.text.addTag
+import com.example.sprach_tagebuch.text.allTags
+import com.example.sprach_tagebuch.text.entriesOf
+import com.example.sprach_tagebuch.text.lookBack
+import com.example.sprach_tagebuch.text.moodCounts
+import com.example.sprach_tagebuch.text.needsBackup
+import com.example.sprach_tagebuch.text.nextReminder
 import com.example.sprach_tagebuch.text.Insertion
 import com.example.sprach_tagebuch.text.Period
 import com.example.sprach_tagebuch.text.entriesIn
@@ -89,5 +97,67 @@ class DiaryTextTest {
         assertEquals(monday, firstDayOfWeek(Locale.GERMANY))
         assertEquals(monday, firstDayOfWeek(Locale("en"), Locale.GERMANY))
         assertEquals(java.time.DayOfWeek.SUNDAY, firstDayOfWeek(Locale.US))
+    }
+
+    @Test
+    fun `Schlagwoerter werden sauber und ohne Doppelte uebernommen`() {
+        assertEquals(listOf("Familie"), addTag(emptyList(), "  #Familie "))
+        assertEquals(listOf("Familie"), addTag(listOf("Familie"), "familie"))
+        assertEquals(listOf("Urlaub"), addTag(emptyList(), "urlaub", known = listOf("Urlaub")))
+        assertEquals(listOf("a b"), addTag(emptyList(), "a \n b"))
+        assertEquals(emptyList<String>(), addTag(emptyList(), " # "))
+        val all = listOf(tagged(1, "B", "a"), tagged(2, "B"))
+        assertEquals(listOf("B", "a"), allTags(all))
+        assertEquals(listOf(1L), filterEntries(all, "", "a").map { it.entry.id })
+        assertEquals(listOf(1L), filterEntries(all, "A").map { it.entry.id })
+    }
+
+    private fun tagged(id: Long, vararg tags: String) = entry(id, "x").let { it.copy(entry = it.entry.copy(tags = tags.toList())) }
+
+    @Test
+    fun `Rueckblick auf Vorjahre und Vormonat`() {
+        val today = java.time.LocalDate.of(2026, 12, 22)
+        val all = listOf(
+            entry(1, "heute"),
+            entry(2, "Vorjahr", "2025-12-22T08:00:00Z"),
+            entry(3, "daneben", "2025-12-21T08:00:00Z"),
+            entry(4, "Vormonat", "2026-11-22T08:00:00Z"),
+            entry(5, "vor drei Jahren", "2023-12-22T08:00:00Z"),
+        )
+        assertEquals(listOf(1 to 2L, 0 to 4L, 3 to 5L), lookBack(all, today, ZoneOffset.UTC).map { it.years to it.entry.entry.id })
+    }
+
+    @Test
+    fun `Sicherungshinweis nur bei ungesicherten Eintraegen`() {
+        val now = Instant.parse("2026-12-22T09:00:00Z").toEpochMilli()
+        val day = 24 * 60 * 60 * 1000L
+        val new = listOf(entry(1, "neu"))
+        val old = listOf(entry(1, "alt", "2026-12-01T08:00:00Z"))
+        assertEquals(false, needsBackup(new, 0, 0, now))
+        assertEquals(true, needsBackup(old, 0, 0, now))
+        assertEquals(false, needsBackup(old, 0, now + 1, now))
+        assertEquals(false, needsBackup(new, now - 29 * day, 0, now))
+        assertEquals(true, needsBackup(new, now - 31 * day, 0, now))
+        // Seit der letzten Sicherung nichts Neues geschrieben.
+        assertEquals(false, needsBackup(listOf(entry(1, "x", "2026-01-01T08:00:00Z")), now - 31 * day, 0, now))
+    }
+
+    @Test
+    fun `Naechste Erinnerung heute oder morgen, auch bei Zeitumstellung`() {
+        val zone = java.time.ZoneId.of("Europe/Berlin")
+        fun at(text: String) = java.time.LocalDateTime.parse(text).atZone(zone)
+        assertEquals(at("2026-12-22T20:00"), nextReminder(at("2026-12-22T19:59"), 20 * 60))
+        assertEquals(at("2026-12-23T20:00"), nextReminder(at("2026-12-22T20:00"), 20 * 60))
+        assertEquals(at("2027-03-28T20:00"), nextReminder(at("2027-03-27T21:00"), 20 * 60))
+    }
+
+    @Test
+    fun `Monat, Jahr und Stimmungen werden richtig gezaehlt`() {
+        val month = java.time.YearMonth.of(2026, 12)
+        val all = listOf(entry(1, "a"), entry(2, "b", "2026-03-01T08:00:00Z"), entry(3, "c", "2025-12-22T08:00:00Z"))
+            .map { it.copy(entry = it.entry.copy(mood = Mood.CALM)) }
+        assertEquals(listOf(1L), entriesOf(all, month, false, ZoneOffset.UTC).map { it.entry.id })
+        assertEquals(listOf(2L, 1L), entriesOf(all, month, true, ZoneOffset.UTC).map { it.entry.id })
+        assertEquals(mapOf(Mood.CALM to 1), moodCounts(all, month, ZoneOffset.UTC))
     }
 }

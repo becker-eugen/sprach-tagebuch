@@ -117,9 +117,10 @@ val Mood.label: Int
         Mood.ANGRY -> R.string.mood_angry
     }
 
-/** Zusatz im Text-Export: Stimmung und Anhänge. */
+/** Zusatz im Text-Export: Stimmung, Schlagwörter und Anhänge. */
 fun Context.exportNote(entry: DiaryEntry): String? = listOfNotNull(
     entry.entry.mood?.let { getString(R.string.mood_note, getString(it.label)) },
+    entry.entry.tags.takeIf { it.isNotEmpty() }?.let { getString(R.string.tags_note, it.joinToString(", ")) },
     attachmentNote(entry),
 ).joinToString(", ").ifEmpty { null }
 

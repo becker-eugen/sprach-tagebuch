@@ -49,6 +49,24 @@ class Settings(context: Context) {
         get() = prefs.getLong("last_backup", 0)
         set(value) = prefs.edit { putLong("last_backup", value) }
 
+    /** Bis zu diesem Zeitpunkt bleibt der Hinweis auf eine fehlende Sicherung ausgeblendet. */
+    var backupHintHiddenUntil: Long
+        get() = prefs.getLong("backup_hint_hidden_until", 0)
+        set(value) = prefs.edit { putLong("backup_hint_hidden_until", value) }
+
+    var appLock: Boolean
+        get() = prefs.getBoolean("app_lock", false)
+        set(value) = prefs.edit { putBoolean("app_lock", value) }
+
+    var reminderOn: Boolean
+        get() = prefs.getBoolean("reminder_on", false)
+        set(value) = prefs.edit { putBoolean("reminder_on", value) }
+
+    /** Uhrzeit der Erinnerung in Minuten seit Mitternacht. */
+    var reminderMinutes: Int
+        get() = prefs.getInt("reminder_minutes", 20 * 60)
+        set(value) = prefs.edit { putInt("reminder_minutes", value) }
+
     /** Liefert einen Context in der gewählten App-Sprache; funktioniert ab Android 8. */
     fun localized(base: Context): Context {
         val language = appLanguage ?: return base

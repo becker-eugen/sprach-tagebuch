@@ -100,6 +100,45 @@
     <string name="color_sea">Море</string>
     <string name="color_berry">Ягода</string>
     <string name="color_sand">Песок</string>
+    <string name="unlock">Разблокировать</string>
+    <string name="unlock_hint">Разблокировать дневник</string>
+    <string name="locked_title">Дневник заблокирован</string>
+    <string name="app_lock">Блокировка приложения</string>
+    <string name="app_lock_switch">По отпечатку, лицу или PIN-коду</string>
+    <string name="app_lock_hint">Запрашивается при каждом открытии приложения. Используется блокировка экрана телефона.</string>
+    <string name="lock_needs_pin">Сначала настройте блокировку экрана в настройках телефона.</string>
+    <string name="reminder">Ежедневное напоминание</string>
+    <string name="reminder_switch">Напоминать каждый день</string>
+    <string name="reminder_time">Время: %1$s</string>
+    <string name="reminder_time_title">Выберите время</string>
+    <string name="reminder_hint">Уведомление может прийти на несколько минут позже: Android экономит заряд.</string>
+    <string name="reminder_title">Время для дневника</string>
+    <string name="reminder_text">Нажмите, чтобы открыть</string>
+    <string name="reminder_blocked">Уведомления отключены. Разрешите их в настройках приложения.</string>
+    <string name="ok">ОК</string>
+    <string name="widget_description">Сразу начинает новую диктовку</string>
+    <string name="backup_due_title">Пора сделать резервную копию</string>
+    <string name="backup_due_text">Новые записи ещё не сохранены в копии. Если телефон потеряется, они пропадут.</string>
+    <string name="backup_now">Сохранить сейчас</string>
+    <string name="later">Позже</string>
+    <string name="tag">Метка</string>
+    <string name="tag_add">Добавить метку</string>
+    <string name="tag_remove">Удалить «%1$s»</string>
+    <string name="tag_example">Например, семья или отпуск</string>
+    <string name="add">Добавить</string>
+    <string name="tags_note">Метки: %1$s</string>
+    <string name="month_ago">Месяц назад</string>
+    <string name="mood_history">Настроение за месяц</string>
+    <string name="pdf">Дневник в PDF</string>
+    <string name="pdf_month">Один месяц</string>
+    <string name="pdf_year">Один год</string>
+    <string name="pdf_previous">Раньше</string>
+    <string name="pdf_next">Позже</string>
+    <string name="pdf_save">Сохранить в PDF</string>
+    <string name="pdf_hint">С изображениями, для чтения или печати. Файл не защищён паролем.</string>
+    <string name="pdf_title">Дневник: %1$s</string>
+    <string name="pdf_working">PDF-файл создаётся…</string>
+    <string name="pdf_saved">PDF сохранён</string>
     <string-array name="day_questions">
         <item>Как вы сегодня?</item>
         <item>О чём вы думаете?</item>
@@ -118,5 +157,11 @@
         <item quantity="few">%d аудиозаметки</item>
         <item quantity="many">%d аудиозаметок</item>
         <item quantity="other">%d аудиозаметки</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">%d год назад</item>
+        <item quantity="few">%d года назад</item>
+        <item quantity="many">%d лет назад</item>
+        <item quantity="other">%d года назад</item>
     </plurals>
 </resources>

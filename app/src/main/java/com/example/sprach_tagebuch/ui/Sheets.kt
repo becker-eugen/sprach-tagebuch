@@ -82,7 +82,7 @@ internal fun Heading(@StringRes text: Int) {
 }
 
 @Composable
-private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -138,12 +138,15 @@ fun SettingsSheet(
     model: DiaryViewModel,
     settings: Settings,
     backupActions: BackupActions,
+    onTurnOnLock: () -> Unit,
     onLanguageChanged: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var appLanguage by remember { mutableStateOf(settings.appLanguage) }
     Sheet(R.string.settings, onDismiss) {
         BackupSection(model, backupActions, onDismiss)
+        LockSection(model) { onDismiss(); onTurnOnLock() }
+        ReminderSection(model, onDismiss)
         Heading(R.string.appearance)
         listOf(
             Appearance.SYSTEM to R.string.like_phone,
@@ -241,5 +244,6 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        PdfSection(model, entries, onDismiss)
     }
 }

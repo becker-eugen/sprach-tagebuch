@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
@@ -21,6 +22,7 @@ import com.example.sprach_tagebuch.data.ColorTheme
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Language
 import com.example.sprach_tagebuch.data.Mood
+import com.example.sprach_tagebuch.data.PdfExport
 import com.example.sprach_tagebuch.data.WrongPasswordException
 import com.example.sprach_tagebuch.text.insertWords
 import com.example.sprach_tagebuch.text.withScheme
@@ -40,6 +42,7 @@ data class Editor(
     val createdAt: Long,
     val text: TextFieldValue,
     val mood: Mood?,
+    val tags: List<String> = emptyList(),
     val startTyping: Boolean = false,
 )
 
@@ -53,6 +56,7 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
     val entries = repository.entries.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var query by mutableStateOf("")
+    var tagFilter by mutableStateOf<String?>(null)
     var editor by mutableStateOf<Editor?>(null)
         private set
 
@@ -107,6 +111,18 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         if (startDictation) toggleDictation() else editor = editor?.copy(startTyping = true)
     }
 
+    /** Vom Widget: ein offener Eintrag wird gespeichert, danach beginnt das Diktat in einem neuen. */
+    var dictationRequested by mutableStateOf(false)
+
+    fun dictateNewEntry() {
+        viewModelScope.launch {
+            startup.join()
+            opening?.join()
+            close()
+            createEntry(startDictation = true)
+        }
+    }
+
     private fun launchOpening(block: suspend () -> Unit) {
         if (editor != null || opening?.isActive == true) return
         opening = viewModelScope.launch {
@@ -119,7 +135,7 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         val entry = repository.find(id)?.entry
         saved[OPEN_ID] = entry?.id
         editor = entry?.let {
-            Editor(it.id, it.createdAt, TextFieldValue(it.text, TextRange(it.text.length)), it.mood)
+            Editor(it.id, it.createdAt, TextFieldValue(it.text, TextRange(it.text.length)), it.mood, it.tags)
         }
     }
 
@@ -138,6 +154,12 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         val open = editor ?: return
         editor = open.copy(mood = mood)
         app.scope.launch { repository.saveMood(open.id, mood) }
+    }
+
+    fun changeTags(tags: List<String>) {
+        val open = editor ?: return
+        editor = open.copy(tags = tags)
+        app.scope.launch { repository.saveTags(open.id, tags) }
     }
 
     /** Beendet Mikrofon und Wiedergabe und speichert sofort, etwa wenn die App in den Hintergrund geht. */
@@ -224,7 +246,108 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         changeText(TextFieldValue(result.text, TextRange(result.cursor)))
     }
 
+    // --- App-Sperre ---
+
+    enum class Unlocking { OPEN_APP, TURN_ON }
+
+    var appLock by mutableStateOf(app.settings.appLock)
+        private set
+    var locked by mutableStateOf(false)
+        private set
+
+    /** Wofür gerade Fingerabdruck oder PIN abgefragt wird. */
+    private var unlocking: Unlocking? = null
+
+    /** Nach einem Abbruch fragt die App nicht sofort noch einmal, sondern wartet auf den Knopf. */
+    private var asked = false
+
+    val shouldAskNow get() = locked && !asked
+
+    /** Ohne Displaysperre am Handy gäbe es keinen Weg zurück in die App, dann bleibt sie offen. */
+    fun lock() {
+        if (appLock && !locked && app.isPhoneSecured) {
+            locked = true
+            asked = false
+        } else if (unlocking == null) {
+            asked = false
+        }
+    }
+
+    fun startUnlocking(purpose: Unlocking) {
+        unlocking = purpose
+        asked = true
+    }
+
+    fun finishUnlocking(success: Boolean) {
+        val purpose = unlocking
+        unlocking = null
+        if (!success) return
+        when (purpose) {
+            Unlocking.OPEN_APP -> locked = false
+            Unlocking.TURN_ON -> changeAppLock(true)
+            null -> Unit
+        }
+    }
+
+    fun turnOffLock() = changeAppLock(false)
+
+    private fun changeAppLock(on: Boolean) {
+        app.settings.appLock = on
+        appLock = on
+    }
+
+    init {
+        lock()
+    }
+
+    // --- Erinnerung ---
+
+    var reminderOn by mutableStateOf(app.settings.reminderOn)
+        private set
+    var reminderMinutes by mutableIntStateOf(app.settings.reminderMinutes)
+        private set
+
+    fun changeReminder(on: Boolean, minutes: Int = reminderMinutes) {
+        app.settings.reminderOn = on
+        app.settings.reminderMinutes = minutes
+        reminderOn = on
+        reminderMinutes = minutes
+        Reminder.schedule(app)
+    }
+
+    // --- PDF ---
+
+    fun savePdf(target: Uri, title: String, entries: List<DiaryEntry>, monthHeadings: Boolean) {
+        message = R.string.pdf_working
+        app.scope.launch {
+            message = try {
+                withContext(Dispatchers.IO) {
+                    val out = app.contentResolver.openOutputStream(target) ?: throw IOException("Ziel nicht beschreibbar")
+                    out.use { PdfExport(app.settings.localized(app), repository::file).write(it, title, entries, monthHeadings) }
+                }
+                R.string.pdf_saved
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                discard(target)
+                R.string.export_failed
+            }
+        }
+    }
+
+    private suspend fun discard(target: Uri) = withContext(Dispatchers.IO) {
+        runCatching { DocumentsContract.deleteDocument(app.contentResolver, target) }
+    }
+
     // --- Sicherung ---
+
+    var backupHintHiddenUntil by mutableStateOf(app.settings.backupHintHiddenUntil)
+        private set
+
+    fun postponeBackup() {
+        backupHintHiddenUntil = System.currentTimeMillis() + 7 * 24 * 60 * 60 * 1000L
+        app.settings.backupHintHiddenUntil = backupHintHiddenUntil
+    }
 
     enum class BackupState { IDLE, SAVING, RESTORING }
 
@@ -252,9 +375,7 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                withContext(Dispatchers.IO) {
-                    runCatching { DocumentsContract.deleteDocument(app.contentResolver, target) }
-                }
+                discard(target)
                 R.string.backup_failed
             } finally {
                 backupState = BackupState.IDLE

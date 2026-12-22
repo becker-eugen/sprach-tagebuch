@@ -100,6 +100,45 @@
     <string name="color_sea">Sea</string>
     <string name="color_berry">Berry</string>
     <string name="color_sand">Sand</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_hint">Unlock your diary</string>
+    <string name="locked_title">The diary is locked</string>
+    <string name="app_lock">App lock</string>
+    <string name="app_lock_switch">With fingerprint, face or PIN</string>
+    <string name="app_lock_hint">Asks every time you open the app and uses your phone’s screen lock.</string>
+    <string name="lock_needs_pin">Set up a screen lock in the phone’s settings first.</string>
+    <string name="reminder">Daily reminder</string>
+    <string name="reminder_switch">Remind me every day</string>
+    <string name="reminder_time">Time: %1$s</string>
+    <string name="reminder_time_title">Choose a time</string>
+    <string name="reminder_hint">The notification may arrive a few minutes late because Android saves battery.</string>
+    <string name="reminder_title">Time for your diary</string>
+    <string name="reminder_text">Tap to open</string>
+    <string name="reminder_blocked">Notifications are turned off. Allow them in the phone’s app settings.</string>
+    <string name="ok">OK</string>
+    <string name="widget_description">Starts a new dictation right away</string>
+    <string name="backup_due_title">Time for a backup</string>
+    <string name="backup_due_text">New entries are not backed up yet. If the phone is lost, they are gone.</string>
+    <string name="backup_now">Back up now</string>
+    <string name="later">Later</string>
+    <string name="tag">Tag</string>
+    <string name="tag_add">Add tag</string>
+    <string name="tag_remove">Remove %1$s</string>
+    <string name="tag_example">For example family or holiday</string>
+    <string name="add">Add</string>
+    <string name="tags_note">Tags: %1$s</string>
+    <string name="month_ago">One month ago today</string>
+    <string name="mood_history">Mood this month</string>
+    <string name="pdf">Diary as PDF</string>
+    <string name="pdf_month">One month</string>
+    <string name="pdf_year">One year</string>
+    <string name="pdf_previous">Earlier</string>
+    <string name="pdf_next">Later</string>
+    <string name="pdf_save">Save as PDF</string>
+    <string name="pdf_hint">With pictures, for reading or printing. The file has no password.</string>
+    <string name="pdf_title">Diary %1$s</string>
+    <string name="pdf_working">Creating the PDF file…</string>
+    <string name="pdf_saved">PDF saved</string>
     <string-array name="day_questions">
         <item>How are you today?</item>
         <item>What is on your mind?</item>
@@ -114,5 +153,9 @@
     <plurals name="memos">
         <item quantity="one">%d audio memo</item>
         <item quantity="other">%d audio memos</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">One year ago today</item>
+        <item quantity="other">%d years ago today</item>
     </plurals>
 </resources>

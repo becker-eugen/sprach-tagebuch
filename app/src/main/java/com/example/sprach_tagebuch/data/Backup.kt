@@ -1,6 +1,7 @@
 package com.example.sprach_tagebuch.data
 
 import androidx.room.withTransaction
+import com.example.sprach_tagebuch.text.addTag
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -126,6 +127,7 @@ class Backup(
                         .put("createdAt", item.entry.createdAt)
                         .put("updatedAt", item.entry.updatedAt)
                         .putOpt("mood", item.entry.mood?.name)
+                        .put("tags", JSONArray(item.entry.tags))
                         .put(
                             "attachments",
                             JSONArray(
@@ -151,6 +153,8 @@ class Backup(
                     updatedAt = item.getLong("updatedAt"),
                     // Fehlt in Sicherungen vor Version 2.0.
                     mood = Mood.entries.firstOrNull { it.name == item.optString("mood") },
+                    // Fehlt in Sicherungen vor Version 3.0.
+                    tags = readTags(item.optJSONArray("tags")),
                 ),
                 item.getJSONArray("attachments").objects().map {
                     val kind = AttachmentKind.entries.firstOrNull { kind -> kind.name == it.getString("kind") }
@@ -160,6 +164,12 @@ class Backup(
                 },
             )
         }
+    }
+
+    private fun readTags(saved: JSONArray?): List<String> {
+        var tags = emptyList<String>()
+        for (index in 0 until (saved?.length() ?: 0)) tags = addTag(tags, saved!!.getString(index))
+        return tags
     }
 
     private fun JSONArray.objects() = (0 until length()).map(::getJSONObject)

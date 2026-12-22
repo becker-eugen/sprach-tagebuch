@@ -40,6 +40,7 @@ import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.text.firstDayOfWeek
 import com.example.sprach_tagebuch.text.localDate
 import com.example.sprach_tagebuch.text.monthDays
+import com.example.sprach_tagebuch.text.moodCounts
 import com.example.sprach_tagebuch.ui.theme.LocalDark
 import com.example.sprach_tagebuch.ui.theme.moodTint
 import java.io.File
@@ -49,7 +50,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
-/** Monatsblatt; darunter stehen die Einträge des gewählten Tages. */
+/** Monatsblatt; darunter stehen die Einträge des gewählten Tages und der Stimmungsverlauf. */
 @Composable
 fun CalendarView(entries: List<DiaryEntry>, file: (Attachment) -> File, onOpen: (Long) -> Unit) {
     val today = LocalDate.now()
@@ -58,6 +59,7 @@ fun CalendarView(entries: List<DiaryEntry>, file: (Attachment) -> File, onOpen: 
     val month = YearMonth.parse(monthText)
     val selected = LocalDate.ofEpochDay(selectedDay)
     val byDay = remember(entries) { entries.filter { !it.isBlank }.groupBy { localDate(it.entry.createdAt) } }
+    val moods = remember(entries, month) { moodCounts(entries, month) }
     val ofDay = byDay[selected].orEmpty()
 
     LazyColumn(
@@ -82,6 +84,7 @@ fun CalendarView(entries: List<DiaryEntry>, file: (Attachment) -> File, onOpen: 
         items(ofDay, key = { it.entry.id }) { item ->
             EntryCard(item, item.images.firstOrNull()?.let(file)) { onOpen(item.entry.id) }
         }
+        if (moods.isNotEmpty()) item(key = "moods") { MoodHistory(moods) }
     }
 }
 

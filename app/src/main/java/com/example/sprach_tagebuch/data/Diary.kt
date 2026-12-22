@@ -1,5 +1,6 @@
 package com.example.sprach_tagebuch.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -12,6 +13,8 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -23,7 +26,17 @@ data class Entry(
     val createdAt: Long,
     val updatedAt: Long = createdAt,
     val mood: Mood? = null,
+    @ColumnInfo(defaultValue = "") val tags: List<String> = emptyList(),
 )
+
+/** Schlagwörter stehen zeilenweise in einer Spalte; Zeilenumbrüche kommen in ihnen nicht vor. */
+class TagConverter {
+    @TypeConverter
+    fun toText(tags: List<String>): String = tags.joinToString("\n")
+
+    @TypeConverter
+    fun toTags(text: String): List<String> = text.split("\n").filter { it.isNotEmpty() }
+}
 
 /** Stimmung eines Eintrags. Die Namen stehen in Datenbank und Sicherung, also nicht umbenennen. */
 enum class Mood(val symbol: String) {
@@ -64,7 +77,7 @@ data class DiaryEntry(
 ) {
     val images get() = attachments.filter { it.kind == AttachmentKind.IMAGE }
     val memos get() = attachments.filter { it.kind == AttachmentKind.AUDIO }
-    val isBlank get() = entry.text.isBlank() && entry.mood == null && attachments.isEmpty()
+    val isBlank get() = entry.text.isBlank() && entry.mood == null && entry.tags.isEmpty() && attachments.isEmpty()
 }
 
 @Dao
@@ -90,6 +103,9 @@ interface DiaryDao {
     @Query("UPDATE entries SET mood = :mood WHERE id = :id")
     suspend fun updateMood(id: Long, mood: Mood?)
 
+    @Query("UPDATE entries SET tags = :tags WHERE id = :id")
+    suspend fun updateTags(id: Long, tags: List<String>)
+
     @Query("DELETE FROM entries WHERE id = :id")
     suspend fun delete(id: Long)
 
@@ -100,7 +116,8 @@ interface DiaryDao {
     suspend fun deleteAttachment(id: Long)
 }
 
-@Database(entities = [Entry::class, Attachment::class], version = 2, exportSchema = true)
+@Database(entities = [Entry::class, Attachment::class], version = 3, exportSchema = true)
+@TypeConverters(TagConverter::class)
 abstract class DiaryDatabase : RoomDatabase() {
     abstract fun dao(): DiaryDao
 
@@ -108,6 +125,12 @@ abstract class DiaryDatabase : RoomDatabase() {
         /** Version 2.0 der App: Einträge haben eine Stimmung. Vorhandene Einträge bleiben, wie sie sind. */
         val ADD_MOOD = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE entries ADD COLUMN mood TEXT")
+        }
+
+        /** Version 3.0 der App: Einträge haben Schlagwörter. */
+        val ADD_TAGS = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) =
+                db.execSQL("ALTER TABLE entries ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
         }
     }
 }

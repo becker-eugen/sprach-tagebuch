@@ -51,12 +51,16 @@ import com.example.sprach_tagebuch.DiaryViewModel
 import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Settings
+import com.example.sprach_tagebuch.text.allTags
 import com.example.sprach_tagebuch.text.filterEntries
 import com.example.sprach_tagebuch.text.formatTime
 import com.example.sprach_tagebuch.text.localDate
+import com.example.sprach_tagebuch.text.lookBack
+import com.example.sprach_tagebuch.text.needsBackup
 import com.example.sprach_tagebuch.ui.theme.LocalDark
 import com.example.sprach_tagebuch.ui.theme.moodTint
 import java.io.File
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -67,6 +71,7 @@ fun ListScreen(
     model: DiaryViewModel,
     entries: List<DiaryEntry>?,
     settings: Settings,
+    onTurnOnLock: () -> Unit,
     onLanguageChanged: () -> Unit,
 ) {
     var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -75,7 +80,15 @@ fun ListScreen(
     val withMicrophone = rememberMicrophone(onDenied = { model.message = R.string.error_permission })
     val backupActions = rememberBackupActions(model)
     val locale = currentLocale()
-    val found = remember(entries, model.query) { entries?.let { filterEntries(it, model.query) } }
+    val tags = remember(entries) { allTags(entries.orEmpty()) }
+    val tag = model.tagFilter?.takeIf { it in tags }
+    val found = remember(entries, model.query, tag) { entries?.let { filterEntries(it, model.query, tag) } }
+    val filtering = model.query.isNotBlank() || tag != null
+    val today = LocalDate.now()
+    val memories = remember(entries, today) { lookBack(entries.orEmpty(), today).take(3) }
+    val backupDue = remember(entries, model.lastBackup, model.backupHintHiddenUntil) {
+        needsBackup(entries.orEmpty(), model.lastBackup, model.backupHintHiddenUntil, System.currentTimeMillis())
+    }
     val months = remember(found) { found.orEmpty().groupBy { YearMonth.from(localDate(it.entry.createdAt)) } }
 
     Box(Modifier.fillMaxSize()) {
@@ -93,7 +106,10 @@ fun ListScreen(
                 ActionIcon(R.drawable.ic_share, R.string.export) { showExport = true }
                 ActionIcon(R.drawable.ic_tune, R.string.settings) { showSettings = true }
             }
-            if (!showCalendar) SearchField(model.query) { model.query = it }
+            if (!showCalendar) {
+                SearchField(model.query) { model.query = it }
+                TagFilter(tags, tag) { model.tagFilter = it }
+            }
 
             when {
                 showCalendar -> {
@@ -101,13 +117,21 @@ fun ListScreen(
                     CalendarView(entries.orEmpty(), model::file) { model.open(it) }
                 }
                 found == null -> Unit
-                found.isEmpty() && model.query.isBlank() ->
+                found.isEmpty() && !filtering ->
                     Hint(stringResource(R.string.empty_title), stringResource(R.string.empty_hint))
                 found.isEmpty() -> Hint(stringResource(R.string.no_hits), null)
                 else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 140.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 140.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    if (!filtering && backupDue) {
+                        item(key = "backup") { BackupDue(backupActions.create, model::postponeBackup) }
+                    }
+                    if (!filtering) {
+                        items(memories, key = { "memory-${it.entry.entry.id}" }) { memory ->
+                            LookBackCard(memory) { model.open(memory.entry.entry.id) }
+                        }
+                    }
                     months.forEach { (month, inMonth) ->
                         item(key = month.toString()) {
                             Text(
@@ -149,7 +173,9 @@ fun ListScreen(
         }
     }
 
-    if (showSettings) SettingsSheet(model, settings, backupActions, onLanguageChanged) { showSettings = false }
+    if (showSettings) {
+        SettingsSheet(model, settings, backupActions, onTurnOnLock, onLanguageChanged) { showSettings = false }
+    }
     if (showExport) ExportSheet(model, entries.orEmpty()) { showExport = false }
 }
 
@@ -269,6 +295,16 @@ internal fun EntryCard(item: DiaryEntry, image: File?, onClick: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (item.entry.tags.isNotEmpty()) {
+                    Text(
+                        item.entry.tags.joinToString("  ") { "#$it" },
+                        Modifier.padding(top = 4.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (mood != null) {
                 val label = stringResource(mood.label)

@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import com.example.sprach_tagebuch.DiaryViewModel
+import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.data.Settings
 import java.util.Locale
 
@@ -37,7 +38,12 @@ import java.util.Locale
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
 
 @Composable
-fun DiaryScreen(model: DiaryViewModel, settings: Settings, onLanguageChanged: () -> Unit) {
+fun DiaryScreen(
+    model: DiaryViewModel,
+    settings: Settings,
+    onTurnOnLock: () -> Unit,
+    onLanguageChanged: () -> Unit,
+) {
     val entries by model.entries.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -47,6 +53,15 @@ fun DiaryScreen(model: DiaryViewModel, settings: Settings, onLanguageChanged: ()
         if (message != null) {
             snackbar.showSnackbar(resources.getString(message))
             model.message = null
+        }
+    }
+
+    val withMicrophone = rememberMicrophone(onDenied = { model.message = R.string.error_permission })
+    val dictationRequested = model.dictationRequested
+    LaunchedEffect(dictationRequested) {
+        if (dictationRequested) {
+            model.dictationRequested = false
+            withMicrophone(model::dictateNewEntry)
         }
     }
 
@@ -66,10 +81,10 @@ fun DiaryScreen(model: DiaryViewModel, settings: Settings, onLanguageChanged: ()
             ) { editor ->
                 if (editor == null) {
                     listState.SaveableStateProvider("list") {
-                        ListScreen(model, entries, settings, onLanguageChanged)
+                        ListScreen(model, entries, settings, onTurnOnLock, onLanguageChanged)
                     }
                 } else {
-                    EditorScreen(model, editor, entries?.firstOrNull { it.entry.id == editor.id })
+                    EditorScreen(model, editor, entries.orEmpty())
                 }
             }
             BackupProgress(model)

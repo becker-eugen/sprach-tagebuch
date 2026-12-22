@@ -20,7 +20,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.example.sprach_tagebuch.audio.Dictation
 import com.example.sprach_tagebuch.data.BrokenBackupException
 import com.example.sprach_tagebuch.data.ColorTheme
@@ -86,9 +89,24 @@ class AppTest {
     /** Legt ein Bild des Bildschirms in build/screenshots ab. */
     private fun screenshot(name: String) {
         rule.waitForIdle()
-        val view = rule.activity.window.decorView
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        rule.runOnUiThread { view.draw(Canvas(bitmap)) }
+        val screen = rule.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
+        // Blätter und Dialoge liegen in eigenen Fenstern über dem Bildschirm.
+        val windows = if (android.os.Build.VERSION.SDK_INT >= 29) {
+            android.view.inspector.WindowInspector.getGlobalWindowViews().filter { it.isShown }
+        } else {
+            listOf(screen)
+        }
+        rule.runOnUiThread {
+            val canvas = Canvas(bitmap)
+            windows.forEachIndexed { index, view ->
+                if (index > 0) canvas.drawColor(0x66000000)
+                canvas.save()
+                canvas.translate((screen.width - view.width) / 2f, if (view.height < screen.height) (screen.height - view.height) / 2f else 0f)
+                view.draw(canvas)
+                canvas.restore()
+            }
+        }
         val file = File("build/screenshots/$name.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -228,6 +246,7 @@ class AppTest {
             val memo = app.repository.newAudioFile().apply { writeBytes(photo) }
             app.repository.addAudio(id, memo, 4200)
             app.repository.saveMood(id, Mood.CALM)
+            app.repository.saveTags(id, listOf("Familie", "Отпуск"))
             id
         }
         val file = File(app.cacheDir, "test.tagebuch")
@@ -254,6 +273,7 @@ class AppTest {
         assertEquals("Привет, schöner Tag", back.entry.text)
         assertEquals(1_000_000L, back.entry.createdAt)
         assertEquals(Mood.CALM, back.entry.mood)
+        assertEquals(listOf("Familie", "Отпуск"), back.entry.tags)
         assertEquals(4200L, back.memos.single().durationMs)
         assertTrue(photo.contentEquals(app.repository.file(back.memos.single()).readBytes()))
         assertEquals(0, runBlocking { app.backup.restore(file.inputStream(), "geheim123") })
@@ -342,11 +362,12 @@ class AppTest {
             old.version = 1
         }
         val database = androidx.room.Room.databaseBuilder(app, DiaryDatabase::class.java, "alt.db")
-            .addMigrations(DiaryDatabase.ADD_MOOD).build()
+            .addMigrations(DiaryDatabase.ADD_MOOD, DiaryDatabase.ADD_TAGS).build()
         val entry = runBlocking { database.dao().all() }.single()
         assertEquals("Alter Eintrag", entry.entry.text)
         assertEquals(200L, entry.entry.updatedAt)
         assertNull(entry.entry.mood)
+        assertTrue(entry.entry.tags.isEmpty())
         assertEquals("x.m4a", entry.memos.single().fileName)
         database.close()
     }
@@ -417,5 +438,246 @@ class AppTest {
         screenshot("11-welle")
         rule.runOnUiThread { model.close() }
         assertEquals(0f, model.dictation.level, 0f)
+    }
+
+    private val day = 24 * 60 * 60 * 1000L
+
+    private fun write(text: String, at: Long, mood: Mood? = null, tags: List<String> = emptyList()) = runBlocking {
+        val id = app.repository.create(at)
+        app.repository.saveText(id, text)
+        app.repository.saveMood(id, mood)
+        app.repository.saveTags(id, tags)
+        id
+    }
+
+    private fun shown(text: String) = rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun phoneHasPin(on: Boolean) =
+        shadowOf(app.getSystemService(android.app.KeyguardManager::class.java)).setIsDeviceSecure(on)
+
+    @Test
+    @Config(sdk = [28])
+    fun `App-Sperre verdeckt alles und oeffnet erst nach der PIN`() {
+        write("Geheimer Eintrag", System.currentTimeMillis())
+        waitFor { shown("Geheimer") }
+        rule.runOnUiThread { model.open(saved().single().entry.id) }
+        waitFor { model.editor != null }
+
+        // Ohne Displaysperre lässt sich die App-Sperre nicht einschalten.
+        phoneHasPin(true)
+        rule.runOnUiThread { model.startUnlocking(DiaryViewModel.Unlocking.TURN_ON); model.finishUnlocking(false) }
+        assertTrue(!app.settings.appLock)
+        rule.runOnUiThread { model.startUnlocking(DiaryViewModel.Unlocking.TURN_ON); model.finishUnlocking(true) }
+        assertTrue(app.settings.appLock)
+        rule.waitForIdle()
+        val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
+        assertTrue(rule.activity.window.attributes.flags and secure != 0)
+
+        // Drehen sperrt nicht, Verlassen schon.
+        rule.activityRule.scenario.recreate()
+        assertTrue(!model.locked)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertTrue(model.locked)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        waitFor { shown("Das Tagebuch ist gesperrt") }
+        assertTrue(!shown("Geheimer"))
+        screenshot("12-gesperrt")
+        val question = shadowOf(rule.activity).nextStartedActivityForResult
+        assertEquals("android.app.action.CONFIRM_DEVICE_CREDENTIAL", question.intent.action)
+
+        rule.runOnUiThread {
+            shadowOf(rule.activity).receiveResult(question.intent, android.app.Activity.RESULT_CANCELED, null)
+        }
+        rule.waitForIdle()
+        assertTrue(model.locked)
+        rule.onNodeWithText("Entsperren").performClick()
+        val again = shadowOf(rule.activity).nextStartedActivityForResult
+        rule.runOnUiThread {
+            shadowOf(rule.activity).receiveResult(again.intent, android.app.Activity.RESULT_OK, null)
+        }
+        // Der offene Eintrag ist danach wieder da.
+        waitFor { !model.locked && shown("Geheimer") }
+
+        phoneHasPin(false)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertTrue("Ohne Displaysperre darf niemand ausgesperrt werden", !model.locked)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun `Foto-Auswahl sperrt nicht, Neustart der App schon`() {
+        phoneHasPin(true)
+        rule.runOnUiThread {
+            model.startUnlocking(DiaryViewModel.Unlocking.TURN_ON)
+            model.finishUnlocking(true)
+            @Suppress("DEPRECATION")
+            rule.activity.startActivityForResult(Intent(Intent.ACTION_GET_CONTENT), 5)
+        }
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertTrue(!model.locked)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        assertTrue(!model.locked)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertTrue(model.locked)
+        assertTrue(DiaryViewModel(app, androidx.lifecycle.SavedStateHandle()).locked)
+    }
+
+    @Test
+    fun `Fingerabdruck-Abfrage auf neuen Handys`() {
+        write("Geheimer Eintrag", System.currentTimeMillis())
+        phoneHasPin(true)
+        rule.runOnUiThread { model.startUnlocking(DiaryViewModel.Unlocking.TURN_ON); model.finishUnlocking(true) }
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        waitFor { shown("Entsperren") }
+        assertTrue(!shown("Geheimer"))
+        rule.onNodeWithText("Entsperren").performClick()
+        rule.waitForIdle()
+        assertTrue(model.locked)
+    }
+
+    @Test
+    fun `Einstellungen zeigen Sperre und Erinnerung`() {
+        rule.onNodeWithContentDescription("Einstellungen").performClick()
+        rule.onNodeWithText("Mit Fingerabdruck, Gesicht oder PIN").performScrollTo()
+        screenshot("13-einstellungen")
+        rule.onNodeWithText("Mit Fingerabdruck, Gesicht oder PIN").performClick()
+        waitFor { shown("Richte zuerst") }
+        assertTrue(!app.settings.appLock)
+    }
+
+    @Test
+    fun `Erinnerung kommt taeglich und laesst sich ausschalten`() {
+        val alarms = shadowOf(app.getSystemService(android.app.AlarmManager::class.java))
+        val notifications = shadowOf(app.getSystemService(android.app.NotificationManager::class.java))
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        rule.runOnUiThread { model.changeReminder(true, 21 * 60 + 15) }
+        val at = java.time.Instant.ofEpochMilli(alarms.scheduledAlarms.single().triggerAtMs).atZone(java.time.ZoneId.systemDefault())
+        assertEquals(java.time.LocalTime.of(21, 15), at.toLocalTime())
+
+        ReminderReceiver().onReceive(app, Intent(Intent.ACTION_BOOT_COMPLETED))
+        assertEquals(0, notifications.size())
+        assertEquals(1, alarms.scheduledAlarms.size)
+        ReminderReceiver().onReceive(app, Intent(Reminder.ACTION))
+        assertEquals(1, notifications.size())
+        assertEquals("Zeit für dein Tagebuch", shadowOf(notifications.allNotifications.single()).contentTitle)
+        assertEquals(1, alarms.scheduledAlarms.size)
+
+        rule.runOnUiThread { model.changeReminder(false) }
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun `Widget startet ein neues Diktat und behaelt den offenen Eintrag`() {
+        val widgets = shadowOf(android.appwidget.AppWidgetManager.getInstance(app))
+        val id = widgets.createWidget(DictateWidget::class.java, R.layout.widget_dictate)
+        val view = widgets.getViewFor(id)
+        assertEquals("Sprechen", view.findViewById<android.widget.TextView>(R.id.label).text)
+        view.findViewById<android.view.View>(R.id.button).performClick()
+        val intent = shadowOf(app as Application).nextStartedActivity
+        assertEquals(MainActivity.ACTION_DICTATE, intent.action)
+
+        rule.onNodeWithContentDescription("Schreiben").performClick()
+        waitFor { model.editor != null }
+        val first = model.editor!!.id
+        rule.onNode(hasSetTextAction()).performTextInput("Angefangen")
+        rule.runOnUiThread { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(rule.activity, intent) }
+        waitFor { model.editor != null && model.editor!!.id != first && model.dictation.state == Dictation.State.LISTENING }
+        assertEquals("Angefangen", saved().first { it.entry.id == first }.entry.text)
+        rule.runOnUiThread { model.close() }
+        waitFor { saved().size == 1 }
+    }
+
+    @Test
+    fun `Schlagwoerter filtern die Liste`() {
+        val now = System.currentTimeMillis()
+        val trip = write("Am Meer gewesen", now, Mood.HAPPY, listOf("Urlaub", "Familie"))
+        write("Lange Besprechung", now - day, Mood.THOUGHTFUL, listOf("Arbeit"))
+        waitFor { shown("Am Meer") }
+        rule.onNodeWithText("Arbeit").performClick()
+        waitFor { !shown("Am Meer") }
+        assertTrue(shown("Lange Besprechung"))
+        rule.onNodeWithText("Arbeit").performClick()
+        waitFor { shown("Am Meer") }
+        screenshot("14-schlagwoerter")
+
+        rule.onNodeWithText("Am Meer", substring = true).performClick()
+        waitFor { model.editor?.id == trip }
+        screenshot("15-eintrag")
+        rule.onNodeWithContentDescription("Familie entfernen", useUnmergedTree = true).performClick()
+        waitFor { saved().first { it.entry.id == trip }.entry.tags == listOf("Urlaub") }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h470dp-mdpi")
+    fun `Schlagwort ueber den Dialog hinzufuegen`() {
+        write("Alt", System.currentTimeMillis() - day, tags = listOf("Arbeit"))
+        rule.onNodeWithContentDescription("Schreiben").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Schlagwort").performClick()
+        rule.onNode(hasSetTextAction() and hasText("Schlagwort")).performTextInput("#arbeit")
+        rule.onNodeWithText("Hinzufügen").performClick()
+        waitFor { model.editor?.tags == listOf("Arbeit") }
+        rule.onNodeWithContentDescription("Zurück").performClick()
+        waitFor { saved().size == 2 && saved().all { it.entry.tags == listOf("Arbeit") } }
+    }
+
+    @Test
+    fun `Rueckblick, Sicherungshinweis und Stimmungsverlauf`() {
+        val today = java.time.LocalDate.now()
+        fun at(date: java.time.LocalDate) = date.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val old = write("Erster Schnee und heißer Kakao", at(today.minusYears(1)), Mood.HAPPY)
+        write("Ruhiger Tag", at(today), Mood.CALM)
+        write("Noch ein ruhiger Tag", at(today), Mood.CALM)
+        write("Viel geschafft", at(today), Mood.HAPPY)
+        waitFor { shown("Heute vor einem Jahr") && shown("Zeit für eine Sicherung") }
+        screenshot("16-rueckblick")
+        rule.onNodeWithText("Später").performClick()
+        waitFor { !shown("Zeit für eine Sicherung") }
+        rule.onNodeWithText("Heute vor einem Jahr").performClick()
+        waitFor { model.editor?.id == old }
+        rule.onNodeWithContentDescription("Zurück").performClick()
+        waitFor { model.editor == null }
+        rule.onNodeWithContentDescription("Kalender").performClick()
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performScrollToNode(hasText("Stimmung im Monat"))
+        rule.onNode(androidx.compose.ui.test.hasScrollToNodeAction()).performTouchInput { swipeUp() }
+        rule.onNodeWithText("Stimmung im Monat").assertIsDisplayed()
+        screenshot("17-stimmungsverlauf")
+    }
+
+    @Test
+    @Config(shadows = [PdfPages::class])
+    fun `PDF mit Text und Bildern`() {
+        val photo = File(app.cacheDir, "foto.png")
+        Bitmap.createBitmap(1600, 1000, Bitmap.Config.ARGB_8888).apply {
+            Canvas(this).drawPaint(android.graphics.Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, 0f, 1000f, 0xFF7FB2D9.toInt(), 0xFFF2C38B.toInt(), android.graphics.Shader.TileMode.CLAMP)
+            })
+            photo.outputStream().use { compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val now = System.currentTimeMillis()
+        val id = write("Am Meer gewesen. Сегодня было тепло.", now, Mood.HAPPY, listOf("Urlaub"))
+        runBlocking { app.repository.addImage(id, android.net.Uri.fromFile(photo)) }
+        write("Ein sehr langer Tag. ".repeat(600), now - 1000)
+        val file = File(app.cacheDir, "tagebuch.pdf")
+        val uri = android.net.Uri.parse("content://test/tagebuch.pdf")
+        shadowOf(app.contentResolver).registerOutputStreamSupplier(uri) { file.outputStream() }
+        rule.runOnUiThread { model.savePdf(uri, "Tagebuch Test", saved().sortedBy { it.entry.createdAt }, true) }
+        waitFor { model.message == R.string.pdf_saved || shown("PDF gespeichert") }
+        assertEquals("fertig", file.readText())
+        assertTrue("${PdfPages.pages.size} Seiten", PdfPages.pages.size in 4..12)
+        PdfPages.pages.forEachIndexed { index, page ->
+            File("build/screenshots/pdf-${index + 1}.png").outputStream().use { page.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+
+        rule.onNodeWithContentDescription("Export und KI").performClick()
+        rule.onNodeWithText("Als PDF speichern").performScrollTo()
+        screenshot("18-export")
+        rule.onNodeWithText("Als PDF speichern").performClick()
+        rule.waitForIdle()
+        val request = shadowOf(rule.activity).nextStartedActivityForResult.intent
+        assertEquals("application/pdf", request.type)
+        assertEquals("Tagebuch-${java.time.YearMonth.now()}.pdf", request.getStringExtra(Intent.EXTRA_TITLE))
     }
 }

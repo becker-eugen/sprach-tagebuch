@@ -2,21 +2,27 @@
 
 Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mit, und alles bleibt auf deinem Handy: ohne Konto, ohne Werbung, ohne eigene Server.
 
-![Liste mit Stimmungen, Kalender, Eintrag, Diktat mit Sprachwelle und dunkles Aussehen](docs/vorschau.png)
+![Startbildschirm, Eintrag, Diktat mit Sprachwelle, Kalender und Einstellungen](docs/vorschau.png)
+
+**[Gebrauchsanweisung](docs/Gebrauchsanweisung.md)** (auch als [PDF](docs/Gebrauchsanweisung.pdf)) · **[App herunterladen](https://github.com/becker-eugen/sprach-tagebuch/releases/latest)**
 
 ## Funktionen
 
 - Einträge diktieren oder tippen, durchsuchen, bearbeiten und löschen
 - Audio-Memos, Bilder und Links
-- Stimmung pro Eintrag und Kalenderansicht
+- Stimmung pro Eintrag, Kalenderansicht und Stimmungsübersicht pro Monat
+- Schlagwörter zum Filtern und Rückblick auf Einträge vom selben Tag
+- App-Sperre mit Fingerabdruck, Gesicht oder PIN
+- Tägliche Erinnerung und Widget, das sofort ein Diktat startet
 - Verschlüsselte Sicherung mit Passwort (AES-256-GCM), Speicherort frei wählbar
 - Export als Textdatei oder Teilen mit einer KI-App, zum Beispiel für eine Zusammenfassung
+- Tagebuch als PDF mit Bildern, für einen Monat oder ein Jahr
 - Hell und dunkel, vier Farbthemen
 - Deutsch, Englisch und Russisch, für App und Diktat getrennt einstellbar
 
 ## Datenschutz
 
-Einträge, Bilder und Audio-Memos liegen nur im privaten Speicher der App und werden nicht automatisch in die Cloud gesichert. Die App hat keine Internet-Berechtigung.
+Einträge, Bilder und Audio-Memos liegen nur im privaten Speicher der App, verlassen ihn nur beim Teilen, Exportieren oder Sichern und werden nicht automatisch in die Cloud gesichert. Die App hat keine Internet-Berechtigung.
 
 Zum Diktieren nutzt sie die Spracherkennung des Handys. Fehlt dort das Offline-Sprachpaket, kann diese Gesprochenes an ihren Anbieter senden, meist Google.
 
