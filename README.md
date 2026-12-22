@@ -39,3 +39,7 @@ Auf der Kommandozeile:
 Kotlin, Jetpack Compose, Room und die Spracherkennung von Android. Die Tests laufen mit Robolectric, also ohne Handy oder Emulator.
 
 Entstanden mit Unterstützung von Claude.
+
+## Lizenz
+
+[MIT](LICENSE): Du darfst den Code frei verwenden, ändern und weitergeben, solange der Lizenztext dabeibleibt.
