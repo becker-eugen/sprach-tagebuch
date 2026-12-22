@@ -54,7 +54,7 @@
     <string name="app_language">Язык приложения</string>
     <string name="speech_language">Язык диктовки</string>
     <string name="like_phone">Как на телефоне</string>
-    <string name="privacy_note">Записи, изображения, видео и аудиозаметки хранятся только на этом телефоне. Для диктовки используется распознавание речи телефона. Без офлайн-пакета языка оно может отправлять речь своему поставщику, обычно Google.</string>
+    <string name="privacy_note">Записи, изображения, видео и аудиозаметки хранятся только на этом телефоне. Для диктовки используется распознавание речи телефона. Без офлайн-пакета языка оно может отправлять речь своему поставщику, обычно Google. Когда вы добавляете место, приложение запрашивает его название у картографической службы телефона.</string>
     <string name="error_permission">Без доступа к микрофону можно только печатать. Разрешить доступ можно в настройках приложения.</string>
     <string name="error_no_recognizer">На этом телефоне нет распознавания речи. Установите или включите приложение Google либо запишите аудиозаметку.</string>
     <string name="error_network">Нет связи с распознаванием речи. Загрузите офлайн-пакет языка или подключитесь к интернету.</string>
@@ -130,6 +130,16 @@
     <string name="backup_due_text">Новые записи ещё не сохранены в копии. Если телефон потеряется, они пропадут.</string>
     <string name="backup_now">Сохранить сейчас</string>
     <string name="later">Позже</string>
+    <string name="place">Место</string>
+    <string name="place_searching">Поиск места …</string>
+    <string name="place_name">Название места</string>
+    <string name="place_map">Показать на карте</string>
+    <string name="place_remove">Удалить место</string>
+    <string name="place_note">Место: %1$s</string>
+    <string name="error_location_permission">Для этого нужен доступ к местоположению. Разрешить его можно в настройках приложения на телефоне.</string>
+    <string name="error_location_off">Местоположение на телефоне выключено.</string>
+    <string name="error_location">Не удалось определить местоположение. Попробуйте ещё раз.</string>
+    <string name="save">Сохранить</string>
     <string name="tag">Метка</string>
     <string name="tag_add">Добавить метку</string>
     <string name="tag_remove">Удалить «%1$s»</string>

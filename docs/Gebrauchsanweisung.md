@@ -1,6 +1,6 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.4
+Für Version 3.5
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
@@ -54,11 +54,19 @@ Tippe in das leere Feld, dann öffnet sich die Tastatur.
 
 Tippe oben auf ein Gesicht. Ein zweiter Tipp auf dasselbe Gesicht nimmt die Stimmung wieder weg.
 
-<img src="bilder/eintrag.png" alt="Eintrag mit Stimmung, Schlagwörtern und Bild" width="260">
+<img src="bilder/eintrag.png" alt="Eintrag mit Stimmung, Schlagwörtern, Standort und Bild" width="260">
 
 ### Schlagwörter
 
 Tippe auf **+ Schlagwort** und gib ein Wort ein, zum Beispiel „Familie“ oder „Urlaub“. Wörter, die du schon benutzt hast, schlägt die App vor. Ein Tipp auf ein Schlagwort im Eintrag entfernt es.
+
+### Standort
+
+Tippe auf **+ Standort**, um den Ort zu speichern, an dem du gerade bist. Beim ersten Mal fragt Android nach der Erlaubnis. Der ungefähre Standort reicht für den Ortsnamen, der genaue trifft auf der Karte besser.
+
+Ein Tipp auf den Ort öffnet ein Fenster. Dort kannst du ihn umbenennen, zum Beispiel in „Zuhause“, auf der Karte ansehen oder entfernen. Findet dein Handy keinen Ortsnamen, stehen dort zuerst die Koordinaten.
+
+Von selbst speichert die App nie einen Standort.
 
 ### Audio, Kamera, Bild und Link
 
@@ -74,7 +82,7 @@ Oben rechts im Eintrag kannst du ihn als Text teilen oder löschen. Gelöschte E
 
 ## Einträge wiederfinden
 
-- **Suche:** Gib oben ein oder mehrere Wörter ein. Die Suche findet auch Schlagwörter.
+- **Suche:** Gib oben ein oder mehrere Wörter ein. Die Suche findet auch Schlagwörter und Orte.
 - **Schlagwörter:** Tippe unter der Suche auf ein Wort, um nur passende Einträge zu sehen. Ein zweiter Tipp zeigt wieder alle.
 - **Kalender:** Tage mit Einträgen haben einen Punkt. Tippe auf einen Tag, um seine Einträge zu sehen.
 - **Rückblick:** Hast du genau vor einem Monat oder vor einem oder mehreren Jahren etwas geschrieben, zeigt der Startbildschirm es an.
@@ -134,7 +142,7 @@ Das Diktat beginnt sofort, und zwar in der zuletzt gewählten Sprache. Ist die A
 
 <img src="bilder/export.png" alt="Export und PDF" width="260">
 
-- **An eine KI senden:** Wähle einen Zeitraum und danach zum Beispiel die Claude-App. Die Texte gehen dann an diesen Anbieter. Bilder, Videos und Aufnahmen werden nicht mitgeschickt.
+- **An eine KI senden:** Wähle einen Zeitraum und danach zum Beispiel die Claude-App. Die Texte gehen dann an diesen Anbieter. Schlagwörter, Stimmung und Ortsnamen gehen mit, Bilder, Videos und Aufnahmen nicht.
 - **Als Textdatei speichern:** speichert die Texte des Zeitraums.
 - **Als PDF speichern:** erstellt ein Tagebuch mit Bildern für einen Monat oder ein Jahr, zum Lesen oder Ausdrucken. Videos sind darin nur erwähnt.
 
@@ -153,6 +161,8 @@ Einträge, Bilder, Videos und Audio-Memos liegen nur auf deinem Handy. Die App s
 
 Beim Diktieren arbeitet die Spracherkennung deines Handys. Fehlt dort das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.
 
+Fügst du einen Standort hinzu, fragt die App den Kartendienst deines Handys nach dem Ortsnamen, meist Google. Dafür bekommt er die Koordinaten.
+
 ## Wenn etwas nicht klappt
 
 | Problem | Lösung |
@@ -160,6 +170,7 @@ Beim Diktieren arbeitet die Spracherkennung deines Handys. Fehlt dort das Offlin
 | Das Diktat startet nicht | Prüfe in den App-Einstellungen des Handys, ob das Mikrofon erlaubt ist. |
 | „Die Spracherkennung hat keine Verbindung“ | Lade in den Handy-Einstellungen das Offline-Sprachpaket oder geh online. |
 | Beim Diktieren kommt Unsinn heraus | Prüfe neben dem Mikrofon, ob die richtige Sprache gewählt ist. |
+| Der Standort wird nicht gefunden | Schalte den Standort auf dem Handy ein und prüfe in den App-Einstellungen, ob er erlaubt ist. In Gebäuden kann es länger dauern. |
 | Die Erinnerung kommt nicht | Erlaube Benachrichtigungen für die App und prüfe, ob das Handy ihren Akkuverbrauch einschränkt. |
 | Die App-Sperre lässt sich nicht einschalten | Richte zuerst in den Handy-Einstellungen eine PIN oder ein Muster ein. |
 | Passwort der Sicherung vergessen | Diese Datei lässt sich nicht mehr öffnen. Solange die Einträge noch auf dem Handy sind, erstelle eine neue Sicherung. |

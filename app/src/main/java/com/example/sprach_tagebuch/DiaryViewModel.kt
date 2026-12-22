@@ -21,8 +21,10 @@ import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.BrokenBackupException
 import com.example.sprach_tagebuch.data.ColorTheme
 import com.example.sprach_tagebuch.data.DiaryEntry
+import com.example.sprach_tagebuch.data.Locator
 import com.example.sprach_tagebuch.data.Mood
 import com.example.sprach_tagebuch.data.PdfExport
+import com.example.sprach_tagebuch.data.Place
 import com.example.sprach_tagebuch.data.SpeechLanguage
 import com.example.sprach_tagebuch.data.WrongPasswordException
 import com.example.sprach_tagebuch.text.insertWords
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import java.util.UUID
 
 /** Der gerade geöffnete Eintrag. */
@@ -46,6 +49,7 @@ data class Editor(
     val text: TextFieldValue,
     val mood: Mood?,
     val tags: List<String> = emptyList(),
+    val place: Place? = null,
 )
 
 class DiaryViewModel(application: Application, private val saved: SavedStateHandle) :
@@ -161,7 +165,7 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         val entry = repository.find(id)?.entry
         saved[OPEN_ID] = entry?.id
         editor = entry?.let {
-            Editor(it.id, it.createdAt, TextFieldValue(it.text, TextRange(it.text.length)), it.mood, it.tags)
+            Editor(it.id, it.createdAt, TextFieldValue(it.text, TextRange(it.text.length)), it.mood, it.tags, it.place)
         }
     }
 
@@ -186,6 +190,38 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         val open = editor ?: return
         editor = open.copy(tags = tags)
         app.scope.launch { repository.saveTags(open.id, tags) }
+    }
+
+    fun changePlace(place: Place?) {
+        val open = editor ?: return
+        editor = open.copy(place = place)
+        app.scope.launch { repository.savePlace(open.id, place) }
+    }
+
+    /** Der Eintrag, für den gerade der Standort gesucht wird. */
+    var searchingPlaceFor by mutableStateOf<Long?>(null)
+        private set
+    private var placeSearch: Job? = null
+
+    /** Der Standort landet auch dann im richtigen Eintrag, wenn der inzwischen geschlossen ist. */
+    fun findPlace(locale: Locale) {
+        val id = editor?.id ?: return
+        val locator = Locator(app)
+        if (!locator.isEnabled) {
+            message = R.string.error_location_off
+            return
+        }
+        placeSearch?.cancel()
+        searchingPlaceFor = id
+        placeSearch = viewModelScope.launch {
+            val place = locator.find(locale)
+            searchingPlaceFor = null
+            when {
+                place == null -> message = R.string.error_location
+                editor?.id == id -> changePlace(place)
+                else -> repository.savePlace(id, place)
+            }
+        }
     }
 
     /** Beendet Mikrofon und Wiedergabe und speichert sofort, etwa wenn die App in den Hintergrund geht. */

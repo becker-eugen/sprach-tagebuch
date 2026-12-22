@@ -54,9 +54,9 @@ fun TagFilter(tags: List<String>, selected: String?, onSelect: (String?) -> Unit
     }
 }
 
-/** Schlagwörter des offenen Eintrags mit Knopf zum Hinzufügen. */
+/** Schlagwörter des offenen Eintrags mit Knopf zum Hinzufügen, dahinter [more] in derselben Reihe. */
 @Composable
-fun TagEditor(tags: List<String>, known: List<String>, onChange: (List<String>) -> Unit) {
+fun TagEditor(tags: List<String>, known: List<String>, onChange: (List<String>) -> Unit, more: @Composable () -> Unit) {
     var adding by rememberSaveable { mutableStateOf(false) }
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -83,6 +83,7 @@ fun TagEditor(tags: List<String>, known: List<String>, onChange: (List<String>) 
                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add), Modifier.size(18.dp))
             },
         )
+        more()
     }
     if (adding) {
         TagDialog(known.filter { it !in tags }, onDismiss = { adding = false }) {

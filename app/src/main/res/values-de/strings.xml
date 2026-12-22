@@ -54,7 +54,7 @@
     <string name="app_language">Sprache der App</string>
     <string name="speech_language">Sprache beim Diktieren</string>
     <string name="like_phone">Wie auf dem Handy</string>
-    <string name="privacy_note">Einträge, Bilder, Videos und Audio-Memos liegen nur auf diesem Handy. Das Diktieren nutzt die Spracherkennung deines Handys. Fehlt das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.</string>
+    <string name="privacy_note">Einträge, Bilder, Videos und Audio-Memos liegen nur auf diesem Handy. Das Diktieren nutzt die Spracherkennung deines Handys. Fehlt das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google. Fügst du einen Standort hinzu, fragt die App den Kartendienst deines Handys nach dem Ortsnamen.</string>
     <string name="error_permission">Ohne Mikrofon-Zugriff kannst du nur tippen. Erlauben kannst du ihn in den App-Einstellungen des Handys.</string>
     <string name="error_no_recognizer">Auf diesem Handy fehlt eine Spracherkennung. Installiere oder aktiviere die Google-App oder nimm ein Audio-Memo auf.</string>
     <string name="error_network">Die Spracherkennung hat keine Verbindung. Lade das Offline-Sprachpaket oder geh online.</string>
@@ -130,6 +130,16 @@
     <string name="backup_due_text">Neue Einträge sind noch nicht gesichert. Geht das Handy verloren, sind sie weg.</string>
     <string name="backup_now">Jetzt sichern</string>
     <string name="later">Später</string>
+    <string name="place">Standort</string>
+    <string name="place_searching">Standort wird gesucht …</string>
+    <string name="place_name">Name des Ortes</string>
+    <string name="place_map">Auf der Karte zeigen</string>
+    <string name="place_remove">Standort entfernen</string>
+    <string name="place_note">Ort: %1$s</string>
+    <string name="error_location_permission">Ohne Standort-Zugriff geht das nicht. Erlauben kannst du ihn in den App-Einstellungen des Handys.</string>
+    <string name="error_location_off">Der Standort ist auf deinem Handy ausgeschaltet.</string>
+    <string name="error_location">Der Standort ließ sich nicht bestimmen. Bitte versuch es noch einmal.</string>
+    <string name="save">Speichern</string>
     <string name="tag">Schlagwort</string>
     <string name="tag_add">Schlagwort hinzufügen</string>
     <string name="tag_remove">%1$s entfernen</string>

@@ -49,7 +49,7 @@ fun insertWords(text: String, start: Int, end: Int, spoken: String, capitalize: 
 fun filterEntries(entries: List<DiaryEntry>, query: String, tag: String? = null): List<DiaryEntry> {
     val words = query.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     return entries.filter { entry ->
-        val text = (listOf(entry.entry.text) + entry.entry.tags).joinToString("\n").lowercase()
+        val text = (listOf(entry.entry.text, entry.entry.place?.name.orEmpty()) + entry.entry.tags).joinToString("\n").lowercase()
         !entry.isBlank && (tag == null || tag in entry.entry.tags) && words.all { it in text }
     }
 }

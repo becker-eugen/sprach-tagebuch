@@ -278,7 +278,7 @@ internal fun EntryCard(item: DiaryEntry, image: File?, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    listOfNotNull(formatTime(item.entry.createdAt, locale), context.attachmentNote(item))
+                    listOfNotNull(formatTime(item.entry.createdAt, locale), item.entry.place?.name, context.attachmentNote(item))
                         .joinToString(" · "),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

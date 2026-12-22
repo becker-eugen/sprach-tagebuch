@@ -27,7 +27,11 @@ data class Entry(
     val updatedAt: Long = createdAt,
     val mood: Mood? = null,
     @ColumnInfo(defaultValue = "") val tags: List<String> = emptyList(),
+    @Embedded(prefix = "place_") val place: Place? = null,
 )
+
+/** Wo ein Eintrag entstanden ist. Den Namen kann man ändern, etwa in „Zuhause“. */
+data class Place(val name: String, val latitude: Double, val longitude: Double)
 
 /** Schlagwörter stehen zeilenweise in einer Spalte; Zeilenumbrüche kommen in ihnen nicht vor. */
 class TagConverter {
@@ -82,7 +86,8 @@ data class DiaryEntry(
 
     /** Das Bild für die Liste: ein Foto, sonst der Anfang eines Videos. */
     val cover get() = images.firstOrNull() ?: videos.firstOrNull()
-    val isBlank get() = entry.text.isBlank() && entry.mood == null && entry.tags.isEmpty() && attachments.isEmpty()
+    val isBlank get() = entry.text.isBlank() && entry.mood == null && entry.tags.isEmpty() && entry.place == null &&
+        attachments.isEmpty()
 }
 
 @Dao
@@ -111,6 +116,11 @@ interface DiaryDao {
     @Query("UPDATE entries SET tags = :tags WHERE id = :id")
     suspend fun updateTags(id: Long, tags: List<String>)
 
+    @Query(
+        "UPDATE entries SET place_name = :name, place_latitude = :latitude, place_longitude = :longitude WHERE id = :id",
+    )
+    suspend fun updatePlace(id: Long, name: String?, latitude: Double?, longitude: Double?)
+
     @Query("DELETE FROM entries WHERE id = :id")
     suspend fun delete(id: Long)
 
@@ -121,7 +131,7 @@ interface DiaryDao {
     suspend fun deleteAttachment(id: Long)
 }
 
-@Database(entities = [Entry::class, Attachment::class], version = 3, exportSchema = true)
+@Database(entities = [Entry::class, Attachment::class], version = 4, exportSchema = true)
 @TypeConverters(TagConverter::class)
 abstract class DiaryDatabase : RoomDatabase() {
     abstract fun dao(): DiaryDao
@@ -136,6 +146,15 @@ abstract class DiaryDatabase : RoomDatabase() {
         val ADD_TAGS = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) =
                 db.execSQL("ALTER TABLE entries ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+        }
+
+        /** Version 3.5 der App: Einträge haben einen Standort. */
+        val ADD_PLACE = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE entries ADD COLUMN place_name TEXT")
+                db.execSQL("ALTER TABLE entries ADD COLUMN place_latitude REAL")
+                db.execSQL("ALTER TABLE entries ADD COLUMN place_longitude REAL")
+            }
         }
     }
 }

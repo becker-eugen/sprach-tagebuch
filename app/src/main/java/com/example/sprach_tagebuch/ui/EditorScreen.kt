@@ -133,7 +133,7 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
             }
             ActionIcon(R.drawable.ic_share, R.string.share_entry) {
                 val current = entry?.copy(
-                    entry = entry.entry.copy(text = editor.text.text, mood = editor.mood, tags = editor.tags),
+                    entry = entry.entry.copy(text = editor.text.text, mood = editor.mood, tags = editor.tags, place = editor.place),
                 )
                 if (current != null && !current.isBlank) {
                     val text = exportText(listOf(current), locale) { context.exportNote(it) }
@@ -147,7 +147,9 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
 
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             MoodPicker(editor.mood, model::chooseMood)
-            TagEditor(editor.tags, remember(entries) { allTags(entries) }, model::changeTags)
+            TagEditor(editor.tags, remember(entries) { allTags(entries) }, model::changeTags) {
+                PlaceChip(model, editor.place, searching = model.searchingPlaceFor == editor.id)
+            }
             BasicTextField(
                 value = editor.text,
                 onValueChange = model::changeText,

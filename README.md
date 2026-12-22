@@ -11,6 +11,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 - Einträge diktieren oder tippen, durchsuchen, bearbeiten und löschen
 - Audio-Memos, Fotos aus Kamera oder Galerie, Videos und Links
 - Stimmung pro Eintrag, Kalenderansicht und Stimmungsübersicht pro Monat
+- Standort pro Eintrag, nur auf Knopfdruck, mit Ortsname und Karte
 - Schlagwörter zum Filtern und Rückblick auf Einträge vom selben Tag
 - App-Sperre mit Fingerabdruck, Gesicht oder PIN
 - Tägliche Erinnerung und Widget, das sofort ein Diktat startet
@@ -24,7 +25,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 
 Einträge, Bilder, Videos und Audio-Memos liegen nur im privaten Speicher der App, verlassen ihn nur beim Teilen, Exportieren oder Sichern und werden nicht automatisch in die Cloud gesichert. Die App hat keine Internet-Berechtigung.
 
-Zum Diktieren nutzt sie die Spracherkennung des Handys. Fehlt dort das Offline-Sprachpaket, kann diese Gesprochenes an ihren Anbieter senden, meist Google.
+Zum Diktieren nutzt sie die Spracherkennung des Handys. Fehlt dort das Offline-Sprachpaket, kann diese Gesprochenes an ihren Anbieter senden, meist Google. Fügt man einen Standort hinzu, liefert der Kartendienst des Handys den Ortsnamen und bekommt dafür die Koordinaten.
 
 ## Selbst bauen
 

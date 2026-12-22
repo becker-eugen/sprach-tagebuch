@@ -29,6 +29,9 @@ class DiaryRepository(private val context: Context, private val dao: DiaryDao) {
 
     suspend fun saveTags(id: Long, tags: List<String>) = dao.updateTags(id, tags)
 
+    suspend fun savePlace(id: Long, place: Place?) =
+        dao.updatePlace(id, place?.name, place?.latitude, place?.longitude)
+
     fun file(attachment: Attachment) = File(folder, attachment.fileName)
 
     fun newAudioFile() = File(folder, "${UUID.randomUUID()}.m4a")

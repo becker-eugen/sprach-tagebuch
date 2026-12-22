@@ -54,7 +54,7 @@
     <string name="app_language">App language</string>
     <string name="speech_language">Dictation language</string>
     <string name="like_phone">Same as phone</string>
-    <string name="privacy_note">Entries, pictures, videos and audio memos are stored only on this phone. Dictation uses your phone’s speech recognition. Without an offline language pack it may send your speech to its provider, usually Google.</string>
+    <string name="privacy_note">Entries, pictures, videos and audio memos are stored only on this phone. Dictation uses your phone’s speech recognition. Without an offline language pack it may send your speech to its provider, usually Google. When you add a location, the app asks your phone’s map service for the name of the place.</string>
     <string name="error_permission">Without microphone access you can only type. You can allow it in the phone’s app settings.</string>
     <string name="error_no_recognizer">This phone has no speech recognition. Install or enable the Google app, or use an audio memo.</string>
     <string name="error_network">Speech recognition has no connection. Download the offline language pack or go online.</string>
@@ -130,6 +130,16 @@
     <string name="backup_due_text">New entries are not backed up yet. If the phone is lost, they are gone.</string>
     <string name="backup_now">Back up now</string>
     <string name="later">Later</string>
+    <string name="place">Location</string>
+    <string name="place_searching">Finding location …</string>
+    <string name="place_name">Name of the place</string>
+    <string name="place_map">Show on map</string>
+    <string name="place_remove">Remove location</string>
+    <string name="place_note">Place: %1$s</string>
+    <string name="error_location_permission">This needs access to your location. You can allow it in the phone’s app settings.</string>
+    <string name="error_location_off">Location is turned off on your phone.</string>
+    <string name="error_location">Your location could not be found. Please try again.</string>
+    <string name="save">Save</string>
     <string name="tag">Tag</string>
     <string name="tag_add">Add tag</string>
     <string name="tag_remove">Remove %1$s</string>

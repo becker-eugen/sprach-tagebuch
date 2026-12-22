@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.example.sprach_tagebuch.audio.Dictation
@@ -30,6 +31,7 @@ import com.example.sprach_tagebuch.data.ColorTheme
 import com.example.sprach_tagebuch.data.DiaryDatabase
 import com.example.sprach_tagebuch.data.Language
 import com.example.sprach_tagebuch.data.Mood
+import com.example.sprach_tagebuch.data.Place
 import com.example.sprach_tagebuch.data.WrongPasswordException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -256,6 +258,7 @@ class AppTest {
             app.repository.addVideo(id, File(app.cacheDir, "film.mp4").apply { writeBytes(film) })
             app.repository.saveMood(id, Mood.CALM)
             app.repository.saveTags(id, listOf("Familie", "Отпуск"))
+            app.repository.savePlace(id, Place("Köln", 50.94, 6.96))
             id
         }
         val file = File(app.cacheDir, "test.tagebuch")
@@ -283,6 +286,7 @@ class AppTest {
         assertEquals(1_000_000L, back.entry.createdAt)
         assertEquals(Mood.CALM, back.entry.mood)
         assertEquals(listOf("Familie", "Отпуск"), back.entry.tags)
+        assertEquals(Place("Köln", 50.94, 6.96), back.entry.place)
         assertEquals(4200L, back.memos.single().durationMs)
         assertTrue(photo.contentEquals(app.repository.file(back.memos.single()).readBytes()))
         assertTrue(film.contentEquals(app.repository.file(back.videos.single()).readBytes()))
@@ -372,12 +376,13 @@ class AppTest {
             old.version = 1
         }
         val database = androidx.room.Room.databaseBuilder(app, DiaryDatabase::class.java, "alt.db")
-            .addMigrations(DiaryDatabase.ADD_MOOD, DiaryDatabase.ADD_TAGS).build()
+            .addMigrations(DiaryDatabase.ADD_MOOD, DiaryDatabase.ADD_TAGS, DiaryDatabase.ADD_PLACE).build()
         val entry = runBlocking { database.dao().all() }.single()
         assertEquals("Alter Eintrag", entry.entry.text)
         assertEquals(200L, entry.entry.updatedAt)
         assertNull(entry.entry.mood)
         assertTrue(entry.entry.tags.isEmpty())
+        assertNull(entry.entry.place)
         assertEquals("x.m4a", entry.memos.single().fileName)
         database.close()
     }
@@ -841,5 +846,102 @@ class AppTest {
         waitFor { shown("1 Video") }
         rule.onNodeWithContentDescription("Video", useUnmergedTree = true).assertExists()
         screenshot("26-liste-video")
+    }
+
+    private fun locationManager() = shadowOf(app.getSystemService(android.location.LocationManager::class.java))
+
+    private fun phoneIsAt(latitude: Double, longitude: Double) {
+        rule.runOnUiThread {
+            locationManager().simulateLocation(
+                android.location.Location("network").apply {
+                    this.latitude = latitude
+                    this.longitude = longitude
+                    accuracy = 20f
+                    time = System.currentTimeMillis()
+                    elapsedRealtimeNanos = android.os.SystemClock.elapsedRealtimeNanos()
+                },
+            )
+        }
+    }
+
+    // Kleiner Bildschirm wegen des Textfelds im Dialog, siehe oben.
+    @Test
+    @Config(qualifiers = "de-w320dp-h470dp-mdpi")
+    fun `Standort hinzufuegen, umbenennen, finden, auf der Karte zeigen und entfernen`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        val german = java.util.Locale.GERMAN
+
+        locationManager().setLocationEnabled(false)
+        rule.runOnUiThread { model.findPlace(german) }
+        assertEquals(R.string.error_location_off, model.message)
+        locationManager().setLocationEnabled(true)
+        locationManager().setProviderEnabled("network", true)
+
+        shadowOf(app as Application).grantPermissions(
+            Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
+        )
+        rule.onNodeWithText("Standort").performClick()
+        waitFor { model.searchingPlaceFor != null }
+        rule.onNodeWithText("Standort wird gesucht …").assertExists()
+        phoneIsAt(50.9413, 6.9583)
+        waitFor { model.editor?.place != null }
+        // Ohne Ortsnamen vom Handy bleiben die Koordinaten stehen.
+        assertEquals("50.9413, 6.9583", model.editor!!.place!!.name)
+
+        rule.onNodeWithText("50.9413, 6.9583").performClick()
+        rule.onNodeWithText("Auf der Karte zeigen").performClick()
+        assertEquals("geo:50.9413,6.9583?q=50.9413%2C6.9583(50.9413%2C%206.9583)", shadowOf(rule.activity).nextStartedActivity.dataString)
+        rule.onNode(hasSetTextAction() and hasText("50.9413, 6.9583")).performTextReplacement("Am Dom")
+        screenshot("27-standort-dialog")
+        rule.onNodeWithText("Speichern").performClick()
+        waitFor { saved().single().entry.place == Place("Am Dom", 50.9413, 6.9583) }
+
+        // Ein Eintrag nur mit Standort bleibt erhalten und lässt sich über den Ort finden.
+        rule.runOnUiThread { model.close() }
+        waitFor { shown("Am Dom") }
+        assertEquals(1, com.example.sprach_tagebuch.text.filterEntries(saved(), "dom").size)
+        rule.runOnUiThread { model.open(saved().single().entry.id) }
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Am Dom").performClick()
+        rule.onNodeWithText("Standort entfernen").performClick()
+        waitFor { saved().single().entry.place == null }
+    }
+
+    @Test
+    fun `Standort bekommt den Ortsnamen und landet auch im geschlossenen Eintrag`() {
+        val address = android.location.Address(java.util.Locale.GERMAN).apply { subLocality = "Deutz"; locality = "Köln" }
+        assertEquals("Deutz, Köln", com.example.sprach_tagebuch.data.placeName(address))
+        assertEquals("Köln", com.example.sprach_tagebuch.data.placeName(address.apply { subLocality = "Köln" }))
+
+        val id = write("Am Rhein", System.currentTimeMillis())
+        locationManager().setLocationEnabled(true)
+        locationManager().setProviderEnabled("network", true)
+        shadowOf(app as Application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        rule.runOnUiThread { model.open(id) }
+        waitFor { model.editor != null }
+        screenshot("28-standort-knopf")
+        rule.runOnUiThread { model.findPlace(java.util.Locale.GERMAN); model.close() }
+        phoneIsAt(50.9, 6.9)
+        waitFor { saved().single().entry.place != null }
+        runBlocking { app.repository.savePlace(id, Place("Deutz, Köln", 50.9, 6.9)) }
+        waitFor { shown("Deutz, Köln") }
+        screenshot("29-standort-liste")
+        rule.runOnUiThread { model.open(id) }
+        waitFor { model.editor?.place != null }
+        screenshot("30-standort-eintrag")
+    }
+
+    @Test
+    fun `Abgelehnter Standort wird erklaert`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Standort").performClick()
+        val request = shadowOf(rule.activity).lastRequestedPermission
+        rule.runOnUiThread {
+            rule.activity.onRequestPermissionsResult(request.requestCode, request.requestedPermissions, IntArray(2) { -1 })
+        }
+        waitFor { shown("Ohne Standort-Zugriff") }
+        assertNull(model.searchingPlaceFor)
     }
 }

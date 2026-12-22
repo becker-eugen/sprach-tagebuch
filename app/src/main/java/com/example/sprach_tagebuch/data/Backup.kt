@@ -132,6 +132,15 @@ class Backup(
                         .put("updatedAt", item.entry.updatedAt)
                         .putOpt("mood", item.entry.mood?.name)
                         .put("tags", JSONArray(item.entry.tags))
+                        .putOpt(
+                            "place",
+                            item.entry.place?.let {
+                                JSONObject()
+                                    .put("name", it.name)
+                                    .put("latitude", it.latitude)
+                                    .put("longitude", it.longitude)
+                            },
+                        )
                         .put(
                             "attachments",
                             JSONArray(
@@ -159,6 +168,10 @@ class Backup(
                     mood = Mood.entries.firstOrNull { it.name == item.optString("mood") },
                     // Fehlt in Sicherungen vor Version 3.0.
                     tags = readTags(item.optJSONArray("tags")),
+                    // Fehlt in Sicherungen vor Version 3.5 und bei Einträgen ohne Standort.
+                    place = item.optJSONObject("place")?.let {
+                        Place(it.getString("name"), it.getDouble("latitude"), it.getDouble("longitude"))
+                    },
                 ),
                 item.getJSONArray("attachments").objects().map {
                     val kind = AttachmentKind.entries.firstOrNull { kind -> kind.name == it.getString("kind") }

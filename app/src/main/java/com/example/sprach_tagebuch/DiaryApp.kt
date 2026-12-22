@@ -22,7 +22,7 @@ class DiaryApp : Application() {
 
     private val database by lazy {
         Room.databaseBuilder(this, DiaryDatabase::class.java, "diary.db")
-            .addMigrations(DiaryDatabase.ADD_MOOD, DiaryDatabase.ADD_TAGS)
+            .addMigrations(DiaryDatabase.ADD_MOOD, DiaryDatabase.ADD_TAGS, DiaryDatabase.ADD_PLACE)
             .build()
     }
 
