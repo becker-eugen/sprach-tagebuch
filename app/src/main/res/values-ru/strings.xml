@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Голосовой дневник</string>
+    <string name="search_hint">Поиск по записям</string>
+    <string name="speak">Говорить</string>
+    <string name="write">Написать</string>
+    <string name="empty_title">Пока нет записей</string>
+    <string name="empty_hint">Нажмите «Говорить» и расскажите о своём дне.</string>
+    <string name="no_hits">Ничего не найдено</string>
+    <string name="no_text">Запись без текста</string>
+    <string name="entry_hint">Что было сегодня?</string>
+    <string name="back">Назад</string>
+    <string name="delete">Удалить</string>
+    <string name="cancel">Отмена</string>
+    <string name="insert">Вставить</string>
+    <string name="delete_entry_title">Удалить запись?</string>
+    <string name="delete_entry_text">Текст, изображения и аудиозаметки этой записи будут удалены навсегда.</string>
+    <string name="delete_image_title">Удалить изображение?</string>
+    <string name="delete_memo_title">Удалить аудиозаметку?</string>
+    <string name="dictate">Диктовать</string>
+    <string name="stop">Стоп</string>
+    <string name="memo">Аудио</string>
+    <string name="picture">Фото</string>
+    <string name="link">Ссылка</string>
+    <string name="link_title">Вставить ссылку</string>
+    <string name="listening">Слушаю…</string>
+    <string name="finishing">Секунду…</string>
+    <string name="recording">Идёт запись %1$s</string>
+    <string name="play">Воспроизвести</string>
+    <string name="clear">Очистить</string>
+    <string name="share_entry">Поделиться записью</string>
+    <string name="export">Экспорт и ИИ</string>
+    <string name="export_period">Период</string>
+    <string name="period_week">Последние 7 дней</string>
+    <string name="period_month">Последние 30 дней</string>
+    <string name="period_all">Все записи</string>
+    <string name="export_file">Сохранить как текстовый файл</string>
+    <string name="export_ai">Отправить ИИ для краткого обзора</string>
+    <string name="export_ai_hint">На следующем шаге выберите, например, приложение Claude. Только тогда записи покинут телефон.</string>
+    <string name="export_empty">За этот период нет записей.</string>
+    <string name="export_saved">Текстовый файл сохранён</string>
+    <string name="export_failed">Не удалось сохранить файл.</string>
+    <string name="ai_prompt">Пожалуйста, кратко обобщи мои дневниковые записи. Назови главные события, повторяющиеся темы и моё настроение.</string>
+    <string name="settings">Настройки</string>
+    <string name="app_language">Язык приложения</string>
+    <string name="speech_language">Язык диктовки</string>
+    <string name="like_phone">Как на телефоне</string>
+    <string name="privacy_note">Записи, изображения и аудиозаметки хранятся только на этом телефоне. Для диктовки используется распознавание речи телефона. Без офлайн-пакета языка оно может отправлять речь своему поставщику, обычно Google.</string>
+    <string name="error_permission">Без доступа к микрофону можно только печатать. Разрешить доступ можно в настройках приложения.</string>
+    <string name="error_no_recognizer">На этом телефоне нет распознавания речи. Установите или включите приложение Google либо запишите аудиозаметку.</string>
+    <string name="error_network">Нет связи с распознаванием речи. Загрузите офлайн-пакет языка или подключитесь к интернету.</string>
+    <string name="error_language">Распознавание речи телефона не поддерживает этот язык.</string>
+    <string name="error_speech">Распознавание речи прервано. Попробуйте ещё раз.</string>
+    <string name="error_recording">Запись не удалась. Попробуйте ещё раз.</string>
+    <string name="error_image">Не удалось добавить как минимум одно изображение.</string>
+    <string name="error_open">Подходящее приложение не найдено.</string>
+    <string name="backup">Резервная копия</string>
+    <string name="backup_hint">Один файл со всеми записями, изображениями и аудиозаметками, защищённый паролем. Удобное место для него — Google Диск.</string>
+    <string name="backup_last">Последняя копия: %1$s</string>
+    <string name="backup_never">Резервной копии ещё нет</string>
+    <string name="backup_create">Создать копию</string>
+    <string name="backup_restore">Восстановить из копии</string>
+    <string name="backup_working">Подождите и не закрывайте приложение…</string>
+    <string name="password">Пароль</string>
+    <string name="password_repeat">Повторите пароль</string>
+    <string name="password_warning">Запишите пароль. Без него никто не сможет открыть копию, даже вы.</string>
+    <string name="password_short">Не менее 8 символов</string>
+    <string name="password_different">Пароли не совпадают</string>
+    <string name="password_wrong">Неверный пароль</string>
+    <string name="password_show">Показать пароль</string>
+    <string name="next">Далее</string>
+    <string name="restore">Восстановить</string>
+    <string name="restore_hint">Записи, которые уже есть на телефоне, сохранятся.</string>
+    <string name="backup_saved">Резервная копия сохранена</string>
+    <string name="backup_failed">Не удалось сохранить резервную копию.</string>
+    <string name="restore_done">Записи восстановлены</string>
+    <string name="restore_nothing_new">Все записи из этой копии уже есть.</string>
+    <string name="restore_broken">Этот файл не является полной копией дневника.</string>
+    <string name="restore_failed">Не удалось прочитать резервную копию.</string>
+    <string name="appearance">Оформление</string>
+    <string name="appearance_light">Светлое</string>
+    <string name="appearance_dark">Тёмное</string>
+    <string name="calendar">Календарь</string>
+    <string name="list">Список</string>
+    <string name="previous_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="calendar_empty">В этот день записей нет</string>
+    <string name="good_morning">Доброе утро</string>
+    <string name="good_day">Добрый день</string>
+    <string name="good_evening">Добрый вечер</string>
+    <string name="good_night">Не спится?</string>
+    <string name="mood_happy">Радость</string>
+    <string name="mood_calm">Спокойствие</string>
+    <string name="mood_thoughtful">Задумчивость</string>
+    <string name="mood_sad">Грусть</string>
+    <string name="mood_angry">Раздражение</string>
+    <string name="mood_note">Настроение: %1$s</string>
+    <string name="color_theme">Цвета</string>
+    <string name="color_forest">Лес</string>
+    <string name="color_sea">Море</string>
+    <string name="color_berry">Ягода</string>
+    <string name="color_sand">Песок</string>
+    <string-array name="day_questions">
+        <item>Как вы сегодня?</item>
+        <item>О чём вы думаете?</item>
+        <item>Что хочется запомнить?</item>
+        <item>Что нового?</item>
+        <item>О чём хочется написать?</item>
+    </string-array>
+    <plurals name="images">
+        <item quantity="one">%d изображение</item>
+        <item quantity="few">%d изображения</item>
+        <item quantity="many">%d изображений</item>
+        <item quantity="other">%d изображения</item>
+    </plurals>
+    <plurals name="memos">
+        <item quantity="one">%d аудиозаметка</item>
+        <item quantity="few">%d аудиозаметки</item>
+        <item quantity="many">%d аудиозаметок</item>
+        <item quantity="other">%d аудиозаметки</item>
+    </plurals>
+</resources>

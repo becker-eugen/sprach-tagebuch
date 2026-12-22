@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voice Diary</string>
+    <string name="search_hint">Search entries</string>
+    <string name="speak">Speak</string>
+    <string name="write">Write</string>
+    <string name="empty_title">No entries yet</string>
+    <string name="empty_hint">Tap “Speak” and tell your diary about your day.</string>
+    <string name="no_hits">Nothing found</string>
+    <string name="no_text">Entry without text</string>
+    <string name="entry_hint">What happened today?</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="insert">Insert</string>
+    <string name="delete_entry_title">Delete this entry?</string>
+    <string name="delete_entry_text">Text, pictures and audio memos of this entry will be gone for good.</string>
+    <string name="delete_image_title">Delete this picture?</string>
+    <string name="delete_memo_title">Delete this audio memo?</string>
+    <string name="dictate">Dictate</string>
+    <string name="stop">Stop</string>
+    <string name="memo">Audio memo</string>
+    <string name="picture">Picture</string>
+    <string name="link">Link</string>
+    <string name="link_title">Insert link</string>
+    <string name="listening">Listening…</string>
+    <string name="finishing">One moment…</string>
+    <string name="recording">Recording %1$s</string>
+    <string name="play">Play</string>
+    <string name="clear">Clear</string>
+    <string name="share_entry">Share entry</string>
+    <string name="export">Export and AI</string>
+    <string name="export_period">Period</string>
+    <string name="period_week">Last 7 days</string>
+    <string name="period_month">Last 30 days</string>
+    <string name="period_all">All entries</string>
+    <string name="export_file">Save as text file</string>
+    <string name="export_ai">Send to an AI for a summary</string>
+    <string name="export_ai_hint">Pick the Claude app, for example, in the next step. Only then do the entries leave your phone.</string>
+    <string name="export_empty">There are no entries in this period.</string>
+    <string name="export_saved">Text file saved</string>
+    <string name="export_failed">The file could not be saved.</string>
+    <string name="ai_prompt">Please summarise my diary entries. Name the most important events, recurring themes and my mood.</string>
+    <string name="settings">Settings</string>
+    <string name="app_language">App language</string>
+    <string name="speech_language">Dictation language</string>
+    <string name="like_phone">Same as phone</string>
+    <string name="privacy_note">Entries, pictures and audio memos are stored only on this phone. Dictation uses your phone’s speech recognition. Without an offline language pack it may send your speech to its provider, usually Google.</string>
+    <string name="error_permission">Without microphone access you can only type. You can allow it in the phone’s app settings.</string>
+    <string name="error_no_recognizer">This phone has no speech recognition. Install or enable the Google app, or use an audio memo.</string>
+    <string name="error_network">Speech recognition has no connection. Download the offline language pack or go online.</string>
+    <string name="error_language">Your phone’s speech recognition does not support this language.</string>
+    <string name="error_speech">Speech recognition stopped. Please try again.</string>
+    <string name="error_recording">The recording did not work. Please try again.</string>
+    <string name="error_image">At least one picture could not be added.</string>
+    <string name="error_open">No suitable app found.</string>
+    <string name="backup">Backup</string>
+    <string name="backup_hint">One file with all entries, pictures and audio memos, protected by a password. Google Drive is a good place for it.</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_create">Create backup</string>
+    <string name="backup_restore">Restore backup</string>
+    <string name="backup_working">Please wait and keep the app open…</string>
+    <string name="password">Password</string>
+    <string name="password_repeat">Repeat password</string>
+    <string name="password_warning">Write the password down. Without it nobody can open the backup, not even you.</string>
+    <string name="password_short">At least 8 characters</string>
+    <string name="password_different">The passwords do not match</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="password_show">Show password</string>
+    <string name="next">Next</string>
+    <string name="restore">Restore</string>
+    <string name="restore_hint">Entries already on this phone are kept.</string>
+    <string name="backup_saved">Backup saved</string>
+    <string name="backup_failed">The backup could not be saved.</string>
+    <string name="restore_done">Entries restored</string>
+    <string name="restore_nothing_new">All entries from this backup are already here.</string>
+    <string name="restore_broken">This file is not a complete diary backup.</string>
+    <string name="restore_failed">The backup could not be read.</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="calendar">Calendar</string>
+    <string name="list">List</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="calendar_empty">No entries on this day</string>
+    <string name="good_morning">Good morning</string>
+    <string name="good_day">Hello</string>
+    <string name="good_evening">Good evening</string>
+    <string name="good_night">Still awake?</string>
+    <string name="mood_happy">Happy</string>
+    <string name="mood_calm">Calm</string>
+    <string name="mood_thoughtful">Thoughtful</string>
+    <string name="mood_sad">Sad</string>
+    <string name="mood_angry">Annoyed</string>
+    <string name="mood_note">Mood: %1$s</string>
+    <string name="color_theme">Colours</string>
+    <string name="color_forest">Forest</string>
+    <string name="color_sea">Sea</string>
+    <string name="color_berry">Berry</string>
+    <string name="color_sand">Sand</string>
+    <string-array name="day_questions">
+        <item>How are you today?</item>
+        <item>What is on your mind?</item>
+        <item>What would you like to remember?</item>
+        <item>What is new?</item>
+        <item>What would you like to write about?</item>
+    </string-array>
+    <plurals name="images">
+        <item quantity="one">%d picture</item>
+        <item quantity="other">%d pictures</item>
+    </plurals>
+    <plurals name="memos">
+        <item quantity="one">%d audio memo</item>
+        <item quantity="other">%d audio memos</item>
+    </plurals>
+</resources>

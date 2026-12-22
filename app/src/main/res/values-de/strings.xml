@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sprach-Tagebuch</string>
+    <string name="search_hint">Einträge durchsuchen</string>
+    <string name="speak">Sprechen</string>
+    <string name="write">Schreiben</string>
+    <string name="empty_title">Noch keine Einträge</string>
+    <string name="empty_hint">Tippe auf „Sprechen“ und erzähl von deinem Tag.</string>
+    <string name="no_hits">Nichts gefunden</string>
+    <string name="no_text">Eintrag ohne Text</string>
+    <string name="entry_hint">Was war heute los?</string>
+    <string name="back">Zurück</string>
+    <string name="delete">Löschen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="insert">Einfügen</string>
+    <string name="delete_entry_title">Eintrag löschen?</string>
+    <string name="delete_entry_text">Text, Bilder und Audio-Memos dieses Eintrags sind danach endgültig weg.</string>
+    <string name="delete_image_title">Bild löschen?</string>
+    <string name="delete_memo_title">Audio-Memo löschen?</string>
+    <string name="dictate">Diktieren</string>
+    <string name="stop">Stopp</string>
+    <string name="memo">Audio-Memo</string>
+    <string name="picture">Bild</string>
+    <string name="link">Link</string>
+    <string name="link_title">Link einfügen</string>
+    <string name="listening">Ich höre zu …</string>
+    <string name="finishing">Einen Moment …</string>
+    <string name="recording">Aufnahme läuft %1$s</string>
+    <string name="play">Abspielen</string>
+    <string name="clear">Leeren</string>
+    <string name="share_entry">Eintrag teilen</string>
+    <string name="export">Export und KI</string>
+    <string name="export_period">Zeitraum</string>
+    <string name="period_week">Letzte 7 Tage</string>
+    <string name="period_month">Letzte 30 Tage</string>
+    <string name="period_all">Alle Einträge</string>
+    <string name="export_file">Als Textdatei speichern</string>
+    <string name="export_ai">Zur Zusammenfassung an eine KI senden</string>
+    <string name="export_ai_hint">Im nächsten Schritt wählst du zum Beispiel die Claude-App aus. Erst dann verlassen die Einträge dein Handy.</string>
+    <string name="export_empty">In diesem Zeitraum gibt es keine Einträge.</string>
+    <string name="export_saved">Textdatei gespeichert</string>
+    <string name="export_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="ai_prompt">Bitte fasse meine Tagebucheinträge zusammen. Nenne die wichtigsten Ereignisse, wiederkehrende Themen und meine Stimmung.</string>
+    <string name="settings">Einstellungen</string>
+    <string name="app_language">Sprache der App</string>
+    <string name="speech_language">Sprache beim Diktieren</string>
+    <string name="like_phone">Wie auf dem Handy</string>
+    <string name="privacy_note">Einträge, Bilder und Audio-Memos liegen nur auf diesem Handy. Das Diktieren nutzt die Spracherkennung deines Handys. Fehlt das Offline-Sprachpaket, kann sie Gesprochenes an ihren Anbieter senden, meist Google.</string>
+    <string name="error_permission">Ohne Mikrofon-Zugriff kannst du nur tippen. Erlauben kannst du ihn in den App-Einstellungen des Handys.</string>
+    <string name="error_no_recognizer">Auf diesem Handy fehlt eine Spracherkennung. Installiere oder aktiviere die Google-App oder nimm ein Audio-Memo auf.</string>
+    <string name="error_network">Die Spracherkennung hat keine Verbindung. Lade das Offline-Sprachpaket oder geh online.</string>
+    <string name="error_language">Die Spracherkennung deines Handys unterstützt diese Sprache nicht.</string>
+    <string name="error_speech">Die Spracherkennung wurde unterbrochen. Bitte versuch es noch einmal.</string>
+    <string name="error_recording">Die Aufnahme hat nicht geklappt. Bitte versuch es noch einmal.</string>
+    <string name="error_image">Mindestens ein Bild konnte nicht eingefügt werden.</string>
+    <string name="error_open">Keine passende App gefunden.</string>
+    <string name="backup">Sicherung</string>
+    <string name="backup_hint">Eine Datei mit allen Einträgen, Bildern und Audio-Memos, mit Passwort geschützt. Ein guter Ort dafür ist Google Drive.</string>
+    <string name="backup_last">Letzte Sicherung: %1$s</string>
+    <string name="backup_never">Noch keine Sicherung</string>
+    <string name="backup_create">Sicherung erstellen</string>
+    <string name="backup_restore">Sicherung wiederherstellen</string>
+    <string name="backup_working">Bitte warten und die App offen lassen …</string>
+    <string name="password">Passwort</string>
+    <string name="password_repeat">Passwort wiederholen</string>
+    <string name="password_warning">Schreib dir das Passwort auf. Ohne es kann niemand die Sicherung öffnen, auch du nicht.</string>
+    <string name="password_short">Mindestens 8 Zeichen</string>
+    <string name="password_different">Die Passwörter sind verschieden</string>
+    <string name="password_wrong">Falsches Passwort</string>
+    <string name="password_show">Passwort anzeigen</string>
+    <string name="next">Weiter</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="restore_hint">Einträge, die schon auf dem Handy sind, bleiben erhalten.</string>
+    <string name="backup_saved">Sicherung gespeichert</string>
+    <string name="backup_failed">Die Sicherung konnte nicht gespeichert werden.</string>
+    <string name="restore_done">Einträge wiederhergestellt</string>
+    <string name="restore_nothing_new">Alle Einträge aus dieser Sicherung sind schon da.</string>
+    <string name="restore_broken">Diese Datei ist keine vollständige Tagebuch-Sicherung.</string>
+    <string name="restore_failed">Die Sicherung konnte nicht gelesen werden.</string>
+    <string name="appearance">Aussehen</string>
+    <string name="appearance_light">Hell</string>
+    <string name="appearance_dark">Dunkel</string>
+    <string name="calendar">Kalender</string>
+    <string name="list">Liste</string>
+    <string name="previous_month">Vorheriger Monat</string>
+    <string name="next_month">Nächster Monat</string>
+    <string name="calendar_empty">Keine Einträge an diesem Tag</string>
+    <string name="good_morning">Guten Morgen</string>
+    <string name="good_day">Guten Tag</string>
+    <string name="good_evening">Guten Abend</string>
+    <string name="good_night">Noch wach?</string>
+    <string name="mood_happy">Fröhlich</string>
+    <string name="mood_calm">Ruhig</string>
+    <string name="mood_thoughtful">Nachdenklich</string>
+    <string name="mood_sad">Traurig</string>
+    <string name="mood_angry">Verärgert</string>
+    <string name="mood_note">Stimmung: %1$s</string>
+    <string name="color_theme">Farben</string>
+    <string name="color_forest">Waldgrün</string>
+    <string name="color_sea">Meerblau</string>
+    <string name="color_berry">Beere</string>
+    <string name="color_sand">Sand</string>
+    <string-array name="day_questions">
+        <item>Wie geht es dir heute?</item>
+        <item>Was geht dir durch den Kopf?</item>
+        <item>Was möchtest du festhalten?</item>
+        <item>Was gibt es Neues?</item>
+        <item>Worüber möchtest du schreiben?</item>
+    </string-array>
+    <plurals name="images">
+        <item quantity="one">%d Bild</item>
+        <item quantity="other">%d Bilder</item>
+    </plurals>
+    <plurals name="memos">
+        <item quantity="one">%d Audio-Memo</item>
+        <item quantity="other">%d Audio-Memos</item>
+    </plurals>
+</resources>
