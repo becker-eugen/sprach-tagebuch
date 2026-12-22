@@ -20,9 +20,9 @@ import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.BrokenBackupException
 import com.example.sprach_tagebuch.data.ColorTheme
 import com.example.sprach_tagebuch.data.DiaryEntry
-import com.example.sprach_tagebuch.data.Language
 import com.example.sprach_tagebuch.data.Mood
 import com.example.sprach_tagebuch.data.PdfExport
+import com.example.sprach_tagebuch.data.SpeechLanguage
 import com.example.sprach_tagebuch.data.WrongPasswordException
 import com.example.sprach_tagebuch.text.insertWords
 import com.example.sprach_tagebuch.text.withScheme
@@ -66,6 +66,9 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
     var speechLanguage by mutableStateOf(app.settings.speechLanguage)
         private set
 
+    var speechLanguages by mutableStateOf(app.settings.speechLanguages)
+        private set
+
     val dictation = Dictation(application, onText = ::insertDictated, onError = { message = it })
     val recorder = MemoRecorder(application)
     val player = MemoPlayer()
@@ -96,10 +99,28 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         colorTheme = value
     }
 
-    fun chooseSpeechLanguage(language: Language) {
+    fun chooseSpeechLanguage(language: SpeechLanguage) {
         app.settings.speechLanguage = language
         speechLanguage = language
         dictation.finish()
+    }
+
+    /** Wer eine Sprache hinzufügt, möchte sie auch gleich benutzen. */
+    fun addSpeechLanguage(language: SpeechLanguage) {
+        if (language !in speechLanguages) changeSpeechLanguages(speechLanguages + language)
+        chooseSpeechLanguage(language)
+    }
+
+    fun removeSpeechLanguage(language: SpeechLanguage) {
+        val rest = speechLanguages - language
+        if (rest.isEmpty()) return
+        changeSpeechLanguages(rest)
+        if (speechLanguage == language) chooseSpeechLanguage(rest.first())
+    }
+
+    private fun changeSpeechLanguages(languages: List<SpeechLanguage>) {
+        app.settings.speechLanguages = languages
+        speechLanguages = languages
     }
 
     // --- Öffnen, Speichern, Löschen ---
@@ -204,7 +225,7 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
             return
         }
         stopAudio()
-        dictation.start(speechLanguage.speechTag)
+        dictation.start(speechLanguage.tag)
     }
 
     fun toggleRecording() {

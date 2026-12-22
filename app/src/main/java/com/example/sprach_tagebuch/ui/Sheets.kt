@@ -167,10 +167,7 @@ fun SettingsSheet(
                 }
             }
         }
-        Heading(R.string.speech_language)
-        Language.entries.forEach { language ->
-            Choice(language.label, model.speechLanguage == language) { model.chooseSpeechLanguage(language) }
-        }
+        SpeechLanguageSection(model)
         Text(
             stringResource(R.string.privacy_note),
             Modifier.padding(top = 20.dp),

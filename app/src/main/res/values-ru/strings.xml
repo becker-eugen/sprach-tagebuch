@@ -139,6 +139,11 @@
     <string name="pdf_title">Дневник: %1$s</string>
     <string name="pdf_working">PDF-файл создаётся…</string>
     <string name="pdf_saved">PDF сохранён</string>
+    <string name="language_add">Добавить язык</string>
+    <string name="language_remove">Удалить язык</string>
+    <string name="language_search">Поиск языка</string>
+    <string name="remove">Удалить</string>
+    <string name="done">Готово</string>
     <string-array name="day_questions">
         <item>Как вы сегодня?</item>
         <item>О чём вы думаете?</item>

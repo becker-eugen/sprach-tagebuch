@@ -680,4 +680,49 @@ class AppTest {
         assertEquals("application/pdf", request.type)
         assertEquals("Tagebuch-${java.time.YearMonth.now()}.pdf", request.getStringExtra(Intent.EXTRA_TITLE))
     }
+
+    @Test
+    @Config(qualifiers = "de-w320dp-h470dp-mdpi")
+    fun `Diktiersprachen hinzufuegen und entfernen`() {
+        // Bis Version 3.0 war nur das Kürzel gespeichert.
+        app.getSharedPreferences("settings", 0).edit().putString("speech_language", "ru").commit()
+        assertEquals("ru-RU", app.settings.speechLanguage.tag)
+
+        rule.onNodeWithContentDescription("Schreiben").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("DE").performClick()
+        rule.onNodeWithText("Sprache hinzufügen").performClick()
+        rule.onNode(hasSetTextAction() and hasText("Sprache suchen")).performTextInput("franz")
+        rule.onNodeWithText("Französisch (Frankreich)").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("FR").assertIsDisplayed()
+        assertEquals("fr-FR", app.settings.speechLanguage.tag)
+
+        rule.onNodeWithText("Diktieren").performClick()
+        waitFor { model.dictation.state == Dictation.State.LISTENING }
+        assertEquals("fr-FR", recognizer().lastRecognizerIntent.getStringExtra("android.speech.extra.LANGUAGE"))
+
+        rule.onNodeWithText("FR").performClick()
+        rule.onNodeWithText("Sprache entfernen").performClick()
+        repeat(3) { rule.onAllNodes(hasText("Entfernen"))[0].performClick(); rule.waitForIdle() }
+        // Die letzte Sprache bleibt immer da.
+        rule.onNodeWithText("Entfernen").assertDoesNotExist()
+        rule.onNodeWithText("Fertig").performClick()
+        assertEquals(listOf("fr-FR"), app.settings.speechLanguages.map { it.tag })
+        rule.runOnUiThread { model.removeSpeechLanguage(model.speechLanguage) }
+        assertEquals("fr-FR", model.speechLanguage.tag)
+    }
+
+    @Test
+    fun `Sprachmenue zeigt die Auswahl`() {
+        rule.onNodeWithContentDescription("Schreiben").performClick()
+        waitFor { model.editor != null }
+        rule.runOnUiThread { model.addSpeechLanguage(com.example.sprach_tagebuch.data.SpeechLanguage("fr-FR")) }
+        rule.onNodeWithText("FR").performClick()
+        rule.onNodeWithText("Sprache hinzufügen").assertIsDisplayed()
+        rule.onNodeWithText("Français").assertIsDisplayed()
+        screenshot("19-sprachmenue")
+        rule.runOnUiThread { model.removeSpeechLanguage(model.speechLanguage) }
+        assertEquals("de-DE", model.speechLanguage.tag)
+    }
 }

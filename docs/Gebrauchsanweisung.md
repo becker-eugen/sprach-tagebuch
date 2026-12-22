@@ -1,6 +1,6 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.0
+Für Version 3.1
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
@@ -39,7 +39,13 @@ Du brauchst ein Handy mit Android 8.0 oder neuer.
 
 Tippe auf **Sprechen** oder im Eintrag auf **Diktieren**. Beim ersten Mal fragt Android nach dem Mikrofon. Kurze Sprechpausen sind kein Problem. Mit **Stopp** hörst du auf.
 
-Neben dem Mikrofon steht die Sprache, zum Beispiel **DE**. Ein Tipp darauf wechselt zwischen Deutsch, Englisch und Russisch.
+Neben dem Mikrofon steht die Sprache, zum Beispiel **DE**. Wähle sie vor dem Sprechen, denn die App erkennt die Sprache nicht von selbst und übersetzt auch nicht. Ein Tipp darauf öffnet das Menü:
+
+- **Sprache wechseln:** Tippe auf eine Sprache in der Liste. Am Anfang sind das Deutsch, Englisch und Russisch.
+- **Sprache hinzufügen:** Suche eine Sprache, zum Beispiel Französisch, und tippe sie an. Sie ist dann gleich ausgewählt.
+- **Sprache entfernen:** Nimmt Sprachen aus dem Menü, die du nicht brauchst. Deine Einträge ändern sich dadurch nicht.
+
+Welche Sprachen funktionieren, hängt von der Spracherkennung deines Handys ab.
 
 ### Stimmung
 
@@ -134,7 +140,7 @@ Textdatei und PDF sind **nicht** mit einem Passwort geschützt. Mit ihnen kannst
 - **Aussehen:** hell, dunkel oder wie auf dem Handy
 - **Farben:** Waldgrün, Meerblau, Beere oder Sand
 - **Sprache der App:** Deutsch, Englisch, Russisch oder wie auf dem Handy
-- **Sprache beim Diktieren:** unabhängig von der Sprache der App
+- **Sprache beim Diktieren:** unabhängig von der Sprache der App, mit eigener Auswahl
 
 ## Datenschutz
 
@@ -148,6 +154,7 @@ Beim Diktieren arbeitet die Spracherkennung deines Handys. Fehlt dort das Offlin
 |---|---|
 | Das Diktat startet nicht | Prüfe in den App-Einstellungen des Handys, ob das Mikrofon erlaubt ist. |
 | „Die Spracherkennung hat keine Verbindung“ | Lade in den Handy-Einstellungen das Offline-Sprachpaket oder geh online. |
+| Beim Diktieren kommt Unsinn heraus | Prüfe neben dem Mikrofon, ob die richtige Sprache gewählt ist. |
 | Die Erinnerung kommt nicht | Erlaube Benachrichtigungen für die App und prüfe, ob das Handy ihren Akkuverbrauch einschränkt. |
 | Die App-Sperre lässt sich nicht einschalten | Richte zuerst in den Handy-Einstellungen eine PIN oder ein Muster ein. |
 | Passwort der Sicherung vergessen | Diese Datei lässt sich nicht mehr öffnen. Solange die Einträge noch auf dem Handy sind, erstelle eine neue Sicherung. |

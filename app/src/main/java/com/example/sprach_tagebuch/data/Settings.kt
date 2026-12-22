@@ -5,7 +5,7 @@ import android.content.res.Configuration
 import androidx.core.content.edit
 import java.util.Locale
 
-/** Unterstützte Sprachen. [speechTag] geht an die Spracherkennung. */
+/** Sprachen der App. [speechTag] ist die passende Diktiersprache. */
 enum class Language(val code: String, val speechTag: String, val label: String) {
     GERMAN("de", "de-DE", "Deutsch"),
     ENGLISH("en", "en-US", "English"),
@@ -37,12 +37,23 @@ class Settings(context: Context) {
         get() = ColorTheme.entries.firstOrNull { it.name == prefs.getString("color_theme", null) } ?: ColorTheme.FOREST
         set(value) = prefs.edit { putString("color_theme", value.name) }
 
-    var speechLanguage: Language
-        get() = Language.of(prefs.getString("speech_language", null))
-            ?: appLanguage
-            ?: Language.of(Locale.getDefault().language)
-            ?: Language.ENGLISH
-        set(value) = prefs.edit { putString("speech_language", value.code) }
+    /** Die Diktiersprachen im Menü, nie leer. */
+    var speechLanguages: List<SpeechLanguage>
+        get() = prefs.getString("speech_languages", null)?.split(",")?.mapNotNull(SpeechLanguage::of)
+            ?.ifEmpty { null } ?: SpeechLanguage.DEFAULT
+        set(value) = prefs.edit { putString("speech_languages", value.joinToString(",") { it.tag }) }
+
+    /** Die zuletzt gewählte Diktiersprache. Bis Version 3.0 stand hier nur das Kürzel, zum Beispiel „de“. */
+    var speechLanguage: SpeechLanguage
+        get() {
+            val saved = prefs.getString("speech_language", null)
+            val present = speechLanguages
+            val wanted = Language.of(saved)?.speechTag
+                ?: saved
+                ?: (appLanguage ?: Language.of(Locale.getDefault().language) ?: Language.ENGLISH).speechTag
+            return present.firstOrNull { it.tag == wanted } ?: present.first()
+        }
+        set(value) = prefs.edit { putString("speech_language", value.tag) }
 
     /** Zeitpunkt der letzten gelungenen Sicherung, 0 wenn es noch keine gibt. */
     var lastBackup: Long

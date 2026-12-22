@@ -18,7 +18,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 - Export als Textdatei oder Teilen mit einer KI-App, zum Beispiel für eine Zusammenfassung
 - Tagebuch als PDF mit Bildern, für einen Monat oder ein Jahr
 - Hell und dunkel, vier Farbthemen
-- Deutsch, Englisch und Russisch, für App und Diktat getrennt einstellbar
+- App auf Deutsch, Englisch und Russisch; Diktiersprachen frei wählbar, zum Beispiel Französisch
 
 ## Datenschutz
 

@@ -35,8 +35,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -83,7 +81,6 @@ import com.example.sprach_tagebuch.R
 import com.example.sprach_tagebuch.audio.Dictation
 import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.DiaryEntry
-import com.example.sprach_tagebuch.data.Language
 import com.example.sprach_tagebuch.data.Mood
 import com.example.sprach_tagebuch.text.allTags
 import com.example.sprach_tagebuch.text.exportText
@@ -389,7 +386,7 @@ private fun Tools(
                 prominent = true,
                 onClick = onDictate,
             )
-            LanguageTool(model)
+            Box(Modifier.weight(0.7f), contentAlignment = Alignment.Center) { LanguageMenu(model) }
             Tool(
                 if (recording) R.drawable.ic_stop else R.drawable.ic_memo,
                 stringResource(if (recording) R.string.stop else R.string.memo),
@@ -432,26 +429,6 @@ private fun RowScope.Tool(
             Icon(painterResource(icon), null, Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
         }
         Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** Schneller Wechsel der Diktiersprache. */
-@Composable
-private fun RowScope.LanguageTool(model: DiaryViewModel) {
-    var open by remember { mutableStateOf(false) }
-    Box(Modifier.weight(0.7f), contentAlignment = Alignment.Center) {
-        TextButton(onClick = { open = true }) { Text(model.speechLanguage.code.uppercase()) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            Language.entries.forEach { language ->
-                DropdownMenuItem(
-                    text = { Text(language.label) },
-                    onClick = {
-                        open = false
-                        model.chooseSpeechLanguage(language)
-                    },
-                )
-            }
-        }
     }
 }
 

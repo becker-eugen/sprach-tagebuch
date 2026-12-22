@@ -139,6 +139,11 @@
     <string name="pdf_title">Tagebuch %1$s</string>
     <string name="pdf_working">Die PDF-Datei wird erstellt …</string>
     <string name="pdf_saved">PDF gespeichert</string>
+    <string name="language_add">Sprache hinzufügen</string>
+    <string name="language_remove">Sprache entfernen</string>
+    <string name="language_search">Sprache suchen</string>
+    <string name="remove">Entfernen</string>
+    <string name="done">Fertig</string>
     <string-array name="day_questions">
         <item>Wie geht es dir heute?</item>
         <item>Was geht dir durch den Kopf?</item>

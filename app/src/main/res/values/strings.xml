@@ -139,6 +139,11 @@
     <string name="pdf_title">Diary %1$s</string>
     <string name="pdf_working">Creating the PDF file…</string>
     <string name="pdf_saved">PDF saved</string>
+    <string name="language_add">Add language</string>
+    <string name="language_remove">Remove language</string>
+    <string name="language_search">Search languages</string>
+    <string name="remove">Remove</string>
+    <string name="done">Done</string>
     <string-array name="day_questions">
         <item>How are you today?</item>
         <item>What is on your mind?</item>
