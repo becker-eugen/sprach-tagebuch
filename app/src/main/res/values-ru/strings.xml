@@ -20,7 +20,9 @@
     <string name="dictate">Диктовать</string>
     <string name="stop">Стоп</string>
     <string name="memo">Аудио</string>
+    <string name="memo_short">Аудио</string>
     <string name="picture">Фото</string>
+    <string name="camera">Камера</string>
     <string name="link">Ссылка</string>
     <string name="link_title">Вставить ссылку</string>
     <string name="listening">Слушаю…</string>

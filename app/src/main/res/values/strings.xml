@@ -20,7 +20,9 @@
     <string name="dictate">Dictate</string>
     <string name="stop">Stop</string>
     <string name="memo">Audio memo</string>
+    <string name="memo_short">Audio</string>
     <string name="picture">Picture</string>
+    <string name="camera">Camera</string>
     <string name="link">Link</string>
     <string name="link_title">Insert link</string>
     <string name="listening">Listening…</string>

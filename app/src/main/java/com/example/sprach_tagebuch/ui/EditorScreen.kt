@@ -1,5 +1,6 @@
 package com.example.sprach_tagebuch.ui
 
+import android.content.ActivityNotFoundException
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,6 +106,8 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
     val pickImages = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) {
         model.addImages(it)
     }
+    // Fotografiert wird in der Kamera-App des Handys, deshalb braucht diese App keine Kamera-Erlaubnis.
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { model.finishPhoto(it) }
 
     BackHandler { model.close() }
 
@@ -177,6 +180,16 @@ fun EditorScreen(model: DiaryViewModel, editor: Editor, entries: List<DiaryEntry
             model = model,
             onDictate = { withMicrophone(model::toggleDictation) },
             onMemo = { withMicrophone(model::toggleRecording) },
+            onCamera = {
+                model.newPhoto()?.let { target ->
+                    try {
+                        takePhoto.launch(target)
+                    } catch (_: ActivityNotFoundException) {
+                        model.finishPhoto(false)
+                        model.message = R.string.error_open
+                    }
+                }
+            },
             onImage = {
                 pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
@@ -364,6 +377,7 @@ private fun Tools(
     model: DiaryViewModel,
     onDictate: () -> Unit,
     onMemo: () -> Unit,
+    onCamera: () -> Unit,
     onImage: () -> Unit,
     onLink: () -> Unit,
 ) {
@@ -381,10 +395,11 @@ private fun Tools(
             Box(Modifier.weight(0.7f), contentAlignment = Alignment.Center) { LanguageMenu(model) }
             Tool(
                 if (recording) R.drawable.ic_stop else R.drawable.ic_memo,
-                stringResource(if (recording) R.string.stop else R.string.memo),
+                stringResource(if (recording) R.string.stop else R.string.memo_short),
                 active = recording,
                 onClick = onMemo,
             )
+            Tool(R.drawable.ic_camera, stringResource(R.string.camera), onClick = onCamera)
             Tool(R.drawable.ic_image, stringResource(R.string.picture), onClick = onImage)
             Tool(R.drawable.ic_link, stringResource(R.string.link), onClick = onLink)
         }

@@ -9,7 +9,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 ## Funktionen
 
 - Einträge diktieren oder tippen, durchsuchen, bearbeiten und löschen
-- Audio-Memos, Bilder und Links
+- Audio-Memos, Fotos aus Kamera oder Galerie und Links
 - Stimmung pro Eintrag, Kalenderansicht und Stimmungsübersicht pro Monat
 - Schlagwörter zum Filtern und Rückblick auf Einträge vom selben Tag
 - App-Sperre mit Fingerabdruck, Gesicht oder PIN

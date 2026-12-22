@@ -1,6 +1,6 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.2
+Für Version 3.3
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
@@ -60,10 +60,11 @@ Tippe oben auf ein Gesicht. Ein zweiter Tipp auf dasselbe Gesicht nimmt die Stim
 
 Tippe auf **+ Schlagwort** und gib ein Wort ein, zum Beispiel „Familie“ oder „Urlaub“. Wörter, die du schon benutzt hast, schlägt die App vor. Ein Tipp auf ein Schlagwort im Eintrag entfernt es.
 
-### Audio-Memo, Bild und Link
+### Audio, Kamera, Bild und Link
 
-- **Audio-Memo** nimmt deine Stimme auf, ohne sie in Text umzuwandeln.
-- **Bild** fügt Fotos ein, bis zu zehn auf einmal. Die App speichert eine eigene, verkleinerte Kopie.
+- **Audio** nimmt deine Stimme auf, ohne sie in Text umzuwandeln.
+- **Kamera** öffnet die Kamera deines Handys. Bestätige das Foto dort, dann landet es im Eintrag. Es liegt nur im Tagebuch, nicht in deiner Galerie.
+- **Bild** fügt Fotos aus deiner Galerie ein, bis zu zehn auf einmal. Die App speichert eine eigene, verkleinerte Kopie.
 - **Link** fügt eine Internetadresse ein, die du später antippen kannst.
 
 ### Teilen und löschen

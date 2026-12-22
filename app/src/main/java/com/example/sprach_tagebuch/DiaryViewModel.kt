@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -34,7 +35,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
+import java.util.UUID
 
 /** Der gerade geöffnete Eintrag. */
 data class Editor(
@@ -452,6 +455,35 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
         }
     }
 
+    /** Legt eine leere Datei an, in die die Kamera-App das Foto schreibt. */
+    fun newPhoto(): Uri? {
+        val open = editor ?: return null
+        val folder = File(app.cacheDir, "camera").apply { mkdirs() }
+        // Reste von abgebrochenen Aufnahmen.
+        folder.listFiles()?.forEach { if (System.currentTimeMillis() - it.lastModified() > DAY) it.delete() }
+        val photo = File(folder, "${UUID.randomUUID()}.jpg")
+        // Manche Handys beenden die App, während die Kamera offen ist. Danach muss beides noch bekannt sein.
+        saved[PHOTO_ENTRY] = open.id
+        saved[PHOTO_FILE] = photo.path
+        return FileProvider.getUriForFile(app, "${app.packageName}.files", photo)
+    }
+
+    fun finishPhoto(taken: Boolean) {
+        val id = saved.remove<Long>(PHOTO_ENTRY) ?: return
+        val photo = File(saved.remove<String>(PHOTO_FILE) ?: return)
+        app.scope.launch {
+            try {
+                if (taken) repository.addImage(id, Uri.fromFile(photo))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                message = R.string.error_image
+            } finally {
+                withContext(Dispatchers.IO) { photo.delete() }
+            }
+        }
+    }
+
     fun insertLink(link: String) = insert(withScheme(link), capitalize = false)
 
     fun deleteAttachment(attachment: Attachment) {
@@ -467,5 +499,8 @@ class DiaryViewModel(application: Application, private val saved: SavedStateHand
 
     private companion object {
         const val OPEN_ID = "open_id"
+        const val PHOTO_ENTRY = "photo_entry"
+        const val PHOTO_FILE = "photo_file"
+        const val DAY = 24 * 60 * 60 * 1000L
     }
 }

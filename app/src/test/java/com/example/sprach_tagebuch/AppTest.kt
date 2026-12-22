@@ -180,7 +180,7 @@ class AppTest {
     fun `Audio-Memo und Bild bleiben am Eintrag, Loeschen entfernt die Dateien`() {
         rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
         waitFor { model.editor != null }
-        rule.onNodeWithText("Audio-Memo").performClick()
+        rule.onNodeWithText("Audio").performClick()
         waitFor { model.recorder.current != null }
         val memo = model.recorder.current!!.file.apply { writeText("ton") }
         rule.onNodeWithText("Stopp").performClick()
@@ -743,5 +743,51 @@ class AppTest {
         waitFor { model.dictation.state == Dictation.State.LISTENING }
         assertEquals("ru-RU", recognizer().lastRecognizerIntent.getStringExtra("android.speech.extra.LANGUAGE"))
         rule.runOnUiThread { model.close() }
+    }
+
+    @Test
+    fun `Foto aus der Kamera landet im Eintrag`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        screenshot("21-kamera")
+        val folder = File(app.cacheDir, "camera")
+
+        // Abgebrochen: nichts kommt dazu, nichts bleibt liegen.
+        rule.onNodeWithText("Kamera").performClick()
+        val cancelled = shadowOf(rule.activity).nextStartedActivityForResult.intent
+        rule.runOnUiThread { shadowOf(rule.activity).receiveResult(cancelled, android.app.Activity.RESULT_CANCELED, null) }
+        waitFor { folder.listFiles()!!.isEmpty() }
+        assertTrue(saved().single().images.isEmpty())
+
+        rule.onNodeWithText("Kamera").performClick()
+        val request = shadowOf(rule.activity).nextStartedActivityForResult.intent
+        assertEquals(android.provider.MediaStore.ACTION_IMAGE_CAPTURE, request.action)
+        @Suppress("DEPRECATION")
+        val target = request.getParcelableExtra<android.net.Uri>(android.provider.MediaStore.EXTRA_OUTPUT)!!
+        assertEquals("content", target.scheme)
+        val photo = Bitmap.createBitmap(800, 600, Bitmap.Config.ARGB_8888)
+        File(folder, target.lastPathSegment!!).outputStream().use { photo.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        rule.runOnUiThread { shadowOf(rule.activity).receiveResult(request, android.app.Activity.RESULT_OK, null) }
+        waitFor { saved().single().images.size == 1 && folder.listFiles()!!.isEmpty() }
+        assertTrue(app.repository.file(saved().single().images.single()).length() > 0)
+    }
+
+    @Test
+    fun `Foto geht nicht verloren, wenn Android die App waehrend der Aufnahme beendet`() {
+        val id = write("Ausflug", System.currentTimeMillis())
+        val file = File(app.cacheDir, "camera/x.jpg").apply { parentFile!!.mkdirs() }
+        file.outputStream().use { Bitmap.createBitmap(80, 60, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
+        val state = androidx.lifecycle.SavedStateHandle(mapOf("open_id" to id, "photo_entry" to id, "photo_file" to file.path))
+        rule.runOnUiThread { DiaryViewModel(app, state).finishPhoto(true) }
+        waitFor { saved().single().images.size == 1 }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h700dp-xhdpi")
+    fun `Werkzeugleiste passt auf schmale Handys`() {
+        rule.onNodeWithContentDescription("Neuer Eintrag").performClick()
+        waitFor { model.editor != null }
+        rule.onNodeWithText("Link").assertIsDisplayed()
+        screenshot("22-schmal")
     }
 }
