@@ -1,6 +1,6 @@
 # Sprach-Tagebuch: Gebrauchsanweisung
 
-Für Version 3.6
+Für Version 3.7
 
 Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
 
@@ -143,7 +143,8 @@ Das Diktat beginnt sofort, und zwar in der zuletzt gewählten Sprache. Ist die A
 <img src="bilder/export.png" alt="Export und PDF" width="260">
 
 - **An eine KI senden:** Wähle einen Zeitraum und danach zum Beispiel die Claude-App. Die Texte gehen dann an diesen Anbieter, zusammen mit Schlagwörtern, Stimmung und Ortsnamen.
-- **Bilder und Videos mitsenden:** Der Schalter erscheint, wenn es im Zeitraum Bilder oder Videos gibt. Ist er an, bekommt die KI eine PDF-Datei mit Text und Bildern. Von jedem Video gehen bis zu drei Standbilder mit, aber kein Ton. Die App merkt sich deine Wahl. Audio-Memos gehen nie mit.
+- **Bilder mitsenden:** Der Schalter erscheint, wenn es im Zeitraum Bilder oder Videos gibt. Ist er an, bekommt die KI eine PDF-Datei mit Text und Bildern. Von jedem Video gehen bis zu drei Standbilder mit, aber kein Ton. Die App merkt sich deine Wahl. Audio-Memos gehen nie mit.
+- **Ganze Videos mitsenden:** Schickt die Videos zusätzlich als eigene Dateien, höchstens die neun neuesten. Das klappt nur mit KI-Apps, die Videos annehmen, zum Beispiel Gemini mit bis zu 5 Minuten. Bei ChatGPT hängt es vom Konto und Tarif ab. Für Claude lass den Schalter aus.
 - **Als Textdatei speichern:** speichert die Texte des Zeitraums.
 - **Als PDF speichern:** erstellt ein Tagebuch mit Bildern für einen Monat oder ein Jahr, zum Lesen oder Ausdrucken. Videos sind darin nur erwähnt.
 

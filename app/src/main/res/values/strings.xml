@@ -49,8 +49,10 @@
     <string name="export_empty">There are no entries in this period.</string>
     <string name="export_saved">Text file saved</string>
     <string name="export_failed">The file could not be saved.</string>
-    <string name="ai_pictures">Include pictures and videos</string>
+    <string name="ai_pictures">Include pictures</string>
     <string name="ai_pictures_hint">The AI gets a PDF file with text and pictures. Videos are sent as up to three still images, without sound.</string>
+    <string name="ai_videos">Include whole videos</string>
+    <string name="ai_videos_hint">Only works with AI apps that accept videos: Gemini up to 5 minutes for free, ChatGPT depending on the account. Leave this off for Claude. At most the 9 newest videos are sent.</string>
     <string name="ai_pdf_failed">The PDF file could not be created.</string>
     <string name="video_frames">Still images from a video (%1$s)</string>
     <string name="ai_prompt">Please summarise my diary entries. Name the most important events, recurring themes and my mood.</string>

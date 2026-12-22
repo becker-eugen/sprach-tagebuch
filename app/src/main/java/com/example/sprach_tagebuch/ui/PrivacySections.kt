@@ -56,7 +56,7 @@ internal fun SwitchRow(label: String, on: Boolean, onChange: (Boolean) -> Unit) 
 }
 
 @Composable
-private fun SmallHint(text: Int) {
+internal fun SmallHint(text: Int) {
     Text(
         stringResource(text),
         Modifier.padding(vertical = 4.dp),

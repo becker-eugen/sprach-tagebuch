@@ -2,6 +2,7 @@ package com.example.sprach_tagebuch.ui
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -162,8 +163,22 @@ fun Context.shareText(text: String, title: String): Boolean {
     return choose(intent, title)
 }
 
-/** Teilt eine PDF-Datei aus dem Export-Ordner zusammen mit [text]. */
-fun Context.sharePdf(file: File, text: String, title: String): Boolean {
+/** Teilt eine PDF-Datei aus dem Export-Ordner zusammen mit [text] und [videos], jeweils Datei und Name. */
+fun Context.sharePdf(file: File, videos: List<Pair<File, String>>, text: String, title: String): Boolean {
+    if (videos.isNotEmpty()) {
+        val uris = ArrayList(
+            listOf(FileProvider.getUriForFile(this, "$packageName.files", file)) +
+                videos.map { (video, name) -> FileProvider.getUriForFile(this, "$packageName.files", video, name) },
+        )
+        val several = Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*").putExtra(Intent.EXTRA_TEXT, text)
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // Nur was hier steht, darf die andere App lesen.
+        several.clipData = ClipData.newRawUri(null, uris.first()).apply {
+            uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+        }
+        return choose(several, title)
+    }
     val intent = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_TEXT, text)
     attach(intent, file)
     return choose(intent, title)
@@ -172,7 +187,7 @@ fun Context.sharePdf(file: File, text: String, title: String): Boolean {
 private fun Context.attach(intent: Intent, file: File) {
     val uri = FileProvider.getUriForFile(this, "$packageName.files", file)
     intent.putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    intent.clipData = android.content.ClipData.newRawUri(null, uri)
+    intent.clipData = ClipData.newRawUri(null, uri)
 }
 
 private fun Context.choose(intent: Intent, title: String): Boolean = try {

@@ -972,8 +972,12 @@ class AppTest {
         rule.waitForIdle()
         assertEquals("text/plain", sentToAi().type)
 
+        android.webkit.MimeTypeMap.getSingleton().let {
+            shadowOf(it).addExtensionMimeTypeMapping("pdf", "application/pdf")
+            shadowOf(it).addExtensionMimeTypeMapping("mp4", "video/mp4")
+        }
         rule.onNodeWithContentDescription("Export und KI").performClick()
-        rule.onNodeWithText("Bilder und Videos mitsenden").performClick()
+        rule.onNodeWithText("Bilder mitsenden").performClick()
         screenshot("31-ki-mit-bildern")
         rule.onNodeWithText("Zur Zusammenfassung an eine KI senden").performClick()
         var next: Intent? = null
@@ -992,6 +996,28 @@ class AppTest {
         assertTrue("Foto fehlt", colors.any { android.graphics.Color.red(it) > 200 && android.graphics.Color.blue(it) < 90 })
         assertTrue("Standbild fehlt", colors.any { android.graphics.Color.blue(it) > 200 && android.graphics.Color.red(it) < 70 })
         assertTrue(app.settings.aiPictures)
+
+        // Mit dem zweiten Schalter gehen die Videos als eigene Dateien mit.
+        waitFor { !shown("Zeitraum") }
+        rule.onNodeWithContentDescription("Export und KI").performClick()
+        rule.onNodeWithText("Ganze Videos mitsenden").performClick()
+        screenshot("32-ki-mit-videos")
+        rule.onNodeWithText("Zur Zusammenfassung an eine KI senden").performScrollTo().performClick()
+        next = null
+        waitFor { next = next ?: shadowOf(rule.activity).nextStartedActivity; next != null }
+        @Suppress("DEPRECATION")
+        val several = next!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, several.action)
+        @Suppress("DEPRECATION")
+        val files = several.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
+        assertEquals(listOf("application/pdf", "video/mp4"), files.map { app.contentResolver.getType(it) })
+        assertEquals(2, several.clipData!!.itemCount)
+        assertEquals("film", app.contentResolver.openInputStream(files[1])!!.use { it.readBytes().decodeToString() })
+        val name = app.contentResolver.query(files[1], null, null, null, null)!!.use {
+            it.moveToFirst()
+            it.getString(it.getColumnIndexOrThrow(android.provider.OpenableColumns.DISPLAY_NAME))
+        }
+        assertTrue(name, name.matches(Regex("Video \\d{4}-\\d\\d-\\d\\d \\d\\d-\\d\\d \\(1\\)\\.mp4")))
     }
 
     @Suppress("DEPRECATION")

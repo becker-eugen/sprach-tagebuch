@@ -1,5 +1,6 @@
 package com.example.sprach_tagebuch.text
 
+import com.example.sprach_tagebuch.data.Attachment
 import com.example.sprach_tagebuch.data.DiaryEntry
 import com.example.sprach_tagebuch.data.Mood
 import java.time.DayOfWeek
@@ -92,6 +93,16 @@ fun exportText(
         attachmentNote(item)?.let { append("\n\n[").append(it).append(']') }
     }
 } + "\n"
+
+/** Die neuesten Videos mit lesbaren Dateinamen, damit die KI sie den Einträgen zuordnen kann. */
+fun videosToSend(
+    entries: List<DiaryEntry>,
+    max: Int,
+    zone: ZoneId = ZoneId.systemDefault(),
+): List<Pair<Attachment, String>> = entries.sortedBy { it.entry.createdAt }.flatMap { item ->
+    val time = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm").format(Instant.ofEpochMilli(item.entry.createdAt).atZone(zone))
+    item.videos.mapIndexed { index, video -> video to "Video $time (${index + 1}).mp4" }
+}.takeLast(max)
 
 /** Die Tage eines Monats in ganzen Wochen; Lücken davor und danach sind null. */
 fun monthDays(month: YearMonth, firstDayOfWeek: DayOfWeek): List<LocalDate?> {

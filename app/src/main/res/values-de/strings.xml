@@ -49,8 +49,10 @@
     <string name="export_empty">In diesem Zeitraum gibt es keine Einträge.</string>
     <string name="export_saved">Textdatei gespeichert</string>
     <string name="export_failed">Die Datei konnte nicht gespeichert werden.</string>
-    <string name="ai_pictures">Bilder und Videos mitsenden</string>
+    <string name="ai_pictures">Bilder mitsenden</string>
     <string name="ai_pictures_hint">Die KI bekommt eine PDF-Datei mit Text und Bildern. Von Videos gehen bis zu drei Standbilder mit, aber kein Ton.</string>
+    <string name="ai_videos">Ganze Videos mitsenden</string>
+    <string name="ai_videos_hint">Klappt nur mit KI-Apps, die Videos annehmen: Gemini kostenlos bis 5 Minuten, ChatGPT je nach Konto. Für Claude lass den Schalter aus. Höchstens die 9 neuesten Videos gehen mit.</string>
     <string name="ai_pdf_failed">Die PDF-Datei konnte nicht erstellt werden.</string>
     <string name="video_frames">Standbilder aus einem Video (%1$s)</string>
     <string name="ai_prompt">Bitte fasse meine Tagebucheinträge zusammen. Nenne die wichtigsten Ereignisse, wiederkehrende Themen und meine Stimmung.</string>

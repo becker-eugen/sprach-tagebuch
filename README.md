@@ -16,7 +16,7 @@ Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mi
 - App-Sperre mit Fingerabdruck, Gesicht oder PIN
 - Tägliche Erinnerung und Widget, das sofort ein Diktat startet
 - Verschlüsselte Sicherung mit Passwort (AES-256-GCM), Speicherort frei wählbar
-- Export als Textdatei oder Teilen mit einer KI-App, zum Beispiel für eine Zusammenfassung, auf Wunsch mit Bildern
+- Export als Textdatei oder Teilen mit einer KI-App, zum Beispiel für eine Zusammenfassung, auf Wunsch mit Bildern und Videos
 - Tagebuch als PDF mit Bildern, für einen Monat oder ein Jahr
 - Hell und dunkel, vier Farbthemen
 - App auf Deutsch, Englisch und Russisch; Diktiersprachen frei wählbar, zum Beispiel Französisch

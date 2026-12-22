@@ -52,6 +52,7 @@ import com.example.sprach_tagebuch.data.Settings
 import com.example.sprach_tagebuch.text.Period
 import com.example.sprach_tagebuch.text.entriesIn
 import com.example.sprach_tagebuch.text.exportText
+import com.example.sprach_tagebuch.text.videosToSend
 import com.example.sprach_tagebuch.ui.theme.LocalDark
 import com.example.sprach_tagebuch.ui.theme.colorsFor
 import kotlinx.coroutines.Dispatchers
@@ -177,6 +178,9 @@ fun SettingsSheet(
     }
 }
 
+/** Gemini nimmt zehn Dateien auf einmal, eine davon ist die PDF-Datei. */
+private const val MAX_AI_VIDEOS = 9
+
 @Composable
 fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -186,6 +190,7 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
     val pdfTitle = stringResource(R.string.app_name)
     val settings = remember { Settings(context) }
     var withPictures by remember { mutableStateOf(settings.aiPictures) }
+    var withVideos by remember { mutableStateOf(settings.aiVideos) }
     var preparing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var period by rememberSaveable { mutableStateOf(Period.WEEK) }
@@ -224,17 +229,21 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
             Text(stringResource(R.string.export_empty), Modifier.padding(vertical = 8.dp))
         }
         val hasPictures = chosen.any { it.cover != null }
+        val hasVideos = chosen.any { it.videos.isNotEmpty() }
         if (hasPictures) {
             SwitchRow(stringResource(R.string.ai_pictures), withPictures) {
                 withPictures = it
                 settings.aiPictures = it
             }
             if (withPictures) {
-                Text(
-                    stringResource(R.string.ai_pictures_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                SmallHint(R.string.ai_pictures_hint)
+            }
+            if (withPictures && hasVideos) {
+                SwitchRow(stringResource(R.string.ai_videos), withVideos) {
+                    withVideos = it
+                    settings.aiVideos = it
+                }
+                if (withVideos) SmallHint(R.string.ai_videos_hint)
             }
         }
         Button(
@@ -243,7 +252,10 @@ fun ExportSheet(model: DiaryViewModel, entries: List<DiaryEntry>, onDismiss: () 
                     val sent = if (hasPictures && withPictures) {
                         preparing = true
                         val file = model.pdfForAi(pdfTitle, prompt, chosen)
-                        if (file == null) null else context.sharePdf(file, prompt, aiTitle)
+                        val videos = if (withVideos) videosToSend(chosen, MAX_AI_VIDEOS) else emptyList()
+                        file?.let {
+                            context.sharePdf(it, videos.map { (video, name) -> model.file(video) to name }, prompt, aiTitle)
+                        }
                     } else {
                         context.shareText(prompt + "\n\n" + text(), aiTitle)
                     }

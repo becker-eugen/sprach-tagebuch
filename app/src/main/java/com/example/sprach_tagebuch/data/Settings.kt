@@ -70,6 +70,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean("ai_pictures", false)
         set(value) = prefs.edit { putBoolean("ai_pictures", value) }
 
+    /** Ob zusätzlich die ganzen Videos mitgehen. Das können nur manche KI-Apps, etwa Gemini. */
+    var aiVideos: Boolean
+        get() = prefs.getBoolean("ai_videos", false)
+        set(value) = prefs.edit { putBoolean("ai_videos", value) }
+
     var appLock: Boolean
         get() = prefs.getBoolean("app_lock", false)
         set(value) = prefs.edit { putBoolean("app_lock", value) }
