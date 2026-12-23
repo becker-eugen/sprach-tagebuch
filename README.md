@@ -49,4 +49,8 @@ Entstanden mit Unterstützung von Claude.
 
 ## Lizenz
 
-[MIT](LICENSE): Du darfst den Code frei verwenden, ändern und weitergeben, solange der Lizenztext dabeibleibt.
+Dieses Projekt steht unter der **PolyForm Strict License 1.0.0**. Private, nicht kommerzielle Nutzung ist erlaubt. Die Lizenz erlaubt außerdem die Nutzung durch gemeinnützige Organisationen, Bildungseinrichtungen, öffentliche Forschungseinrichtungen sowie bestimmte öffentliche Einrichtungen und Behörden.
+
+Die Lizenz gewährt **keine Erlaubnis**, die Software weiterzuverbreiten oder veränderte beziehungsweise abgeleitete Versionen zu erstellen. Kommerzielle Nutzung ist nicht gestattet. Für kommerzielle Nutzungsrechte ist eine separate schriftliche Genehmigung des Rechteinhabers erforderlich.
+
+Den vollständigen Lizenztext findest du in der Datei [LICENSE](LICENSE) und unter https://polyformproject.org/licenses/strict/1.0.0.
