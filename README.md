@@ -1,6 +1,6 @@
 # Sprach-Tagebuch
 
-Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mit, und alles bleibt auf deinem Handy: ohne Konto, ohne Werbung, ohne eigene Server.
+Ein Tagebuch für Android, in das du einfach hineinsprichst. Die App schreibt mit und speichert alles auf deinem Handy: ohne Konto, ohne Werbung, ohne eigene Server. Das Diktieren kann je nach Handy über Google laufen.
 
 ![Startbildschirm, Eintrag, Diktat mit Sprachwelle, Kalender und Einstellungen](docs/vorschau.png)
 

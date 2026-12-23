@@ -2,7 +2,7 @@
 
 Für Version 3.8
 
-Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Alles bleibt auf deinem Handy.
+Mit dem Sprach-Tagebuch sprichst du deine Einträge einfach ein, und die App schreibt mit. Gespeichert wird auf deinem Handy.
 
 ## Das Wichtigste in Kürze
 
